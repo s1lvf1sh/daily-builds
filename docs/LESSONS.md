@@ -156,3 +156,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Mutation testing again found real gaps after the oracle passed (a validator rule, an aggregation helper, a string parser). Equivalent mutants (an optimisation, a convention) should be named, not hidden. A suite with 6x6 oracle runs takes 40 s per mutant: run the loop in the background and write notes meanwhile.
 - A phone-width screenshot caught a wording bug (0.0% for a 1-in-4006 case). `builds.json` is `{"earlier":[...],"daily":[...]}`; check git diff after rewriting it so formatting does not churn.
 - Domain done: redistricting / exact enumeration puzzle. Score 2.8, Delight 2.5~. Next: still ask a person; favour a page with a goal on first load.
+
+
+## 2026-11-29 (Perihelion)
+- Same toolchain (Node 22, Python 3.11, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A pure-Python RK4 oracle costs steps x cases: step 0.002 with 300 shots never finished in 2 minutes; 0.01 with 120 shots took 80 s. Estimate before choosing, and run long suites in the background.
+- The first real-browser run found a crash no unit test saw (drawing more path points than existed). Run the page as soon as it draws anything.
+- My "level is not trivial" check (distance from a well to the straight line) did not mean "the straight shot fails"; flying the shot in the test caught it. Test the claim, not a proxy for it.
+- A mutation script that reads patterns line by line cannot hold multi-line patterns; keep them on one line. Mutation runs against a suite that takes minutes need the fast subset (`--test-name-pattern`) and ~100 s each.
+- Domain done: orbital mechanics / gravity-shot puzzle. Score 2.6, Delight 2.5~, Use 1.5. Next: still ask a person; consider measuring how hard a generated level is, not just whether it is solvable.

@@ -256,6 +256,15 @@
       "url": "builds/gerrymander-lab/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Perihelion",
+      "slug": "perihelion",
+      "date": "2026-11-29",
+      "blurb": "A gravity-slingshot puzzle: pull back and let go, bend the shot around wells and a moon onto the ring, on endless levels the page has proven solvable; checked against Kepler's laws, an independent RK4 integrator and 14 engine mutants.",
+      "url": "builds/perihelion/",
+      "rating": 2.6,
+      "status": "complete"
     }
   ]
 }

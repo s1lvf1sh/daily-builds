@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perihelion</title>
+<style>
+  :root { --bg:#0b0f1a; --panel:#141b2d; --ink:#e8ecf6; --dim:#93a0bd; --acc:#ffb347; --good:#6ee7a8; --bad:#ff6b7a; --well:#7aa7ff; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f3f1ea; --panel:#fff; --ink:#1b2133; --dim:#5d6780; --acc:#c25e00; --good:#0d8a52; --bad:#c32e43; --well:#2b59c3; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 12px 16px 24px; }
+  h1 { font-size: 1.3rem; margin: 4px 0; letter-spacing: .04em; }
+  h1 small { font-weight: 400; color: var(--dim); font-size: .85rem; letter-spacing: 0; margin-left: .5em; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  button { background:var(--panel); color:var(--ink); border:1px solid var(--dim); border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; min-height:40px; }
+  button:hover { border-color: var(--acc); }
+  button:focus-visible, canvas:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+  button.primary { background:var(--acc); color:#111; border-color:var(--acc); font-weight:600; }
+  .stat { color:var(--dim); }
+  .stat b { color:var(--ink); }
+  canvas { width:100%; height:auto; aspect-ratio: 8 / 5; background:var(--bg); border:1px solid var(--dim); border-radius:10px; touch-action:none; display:block; cursor:crosshair; }
+  #msg { min-height:2.8em; margin:8px 0; }
+  .good { color:var(--good); } .bad { color:var(--bad); }
+  details { color:var(--dim); margin-top:10px; }
+  details p { margin:.4em 0; }
+  kbd { border:1px solid var(--dim); border-radius:4px; padding:0 4px; font-size:.85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PERIHELION <small>bend the shot around the wells and land on the ring</small></h1>
+  <div class="bar">
+    <button id="prev" aria-label="Previous level">&larr;</button>
+    <span class="stat">Level <b id="lvl">1</b></span>
+    <button id="next" aria-label="Next level">&rarr;</button>
+    <button id="daily">Today's level</button>
+    <span class="stat">Shots <b id="shots">0</b></span>
+    <span class="stat">Best <b id="best">&ndash;</b></span>
+    <button id="hint">Show me a solution</button>
+    <button id="clear">Clear trails</button>
+  </div>
+  <canvas id="cv" width="960" height="600" tabindex="0" role="img"
+    aria-label="Gravity puzzle board. Drag from the launch dot to aim and set speed, release to fire. Arrow keys aim and set power, Enter fires."></canvas>
+  <div id="msg" role="status" aria-live="polite">Drag away from the launch dot, then let go. The farther you pull, the faster the shot.</div>
+  <details>
+    <summary>How it works</summary>
+    <p>Blue discs pull on your shot, and so do the small moons that circle some of them. Touch any of them and the shot is lost; so is leaving the board. The dotted line previews the first stretch of your path. Every level is guaranteed to have a solution (the page searches for one when it builds the level), and it is never the straight line.</p>
+    <p>Keyboard: click the board, then <kbd>&larr;</kbd><kbd>&rarr;</kbd> turn the aim, <kbd>&uarr;</kbd><kbd>&darr;</kbd> change power, <kbd>Enter</kbd> fires.</p>
+    <p>Level numbers are the same for everyone. "Today's level" picks a number from the date.</p>
+  </details>
+</main>
+<script type="module">
+import { generateLevel, simulate, bodiesAt, SPEED_MIN, SPEED_MAX, DT } from './src/orbit.js';
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const msg = $('msg');
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
+let level = null, num = 1, shots = 0, trails = [], flight = null, aim = null, ghost = null, solved = false;
+let kb = { angle: 0, speed: 18 };
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const bestKey = (n) => 'perihelion-best-' + n;
+
+function todayNumber() {
+  const d = new Date();
+  return 100 + ((d.getUTCFullYear() * 372 + d.getUTCMonth() * 31 + d.getUTCDate()) % 900);
+}
+function setMsg(text, cls) { msg.textContent = text; msg.className = cls || ''; }
+
+function load(n) {
+  num = Math.max(1, n);
+  setMsg('Building level ' + num + '...');
+  setTimeout(() => {
+    level = generateLevel(num);
+    shots = 0; trails = []; flight = null; aim = null; ghost = null; solved = false;
+    kb.angle = Math.atan2(level.target.y - level.start.y, level.target.x - level.start.x); kb.speed = 18;
+    $('lvl').textContent = num; $('shots').textContent = 0;
+    const b = store.get(bestKey(num)); $('best').textContent = b || '–';
+    setMsg(num === 1 ? 'Drag away from the launch dot, then let go. The farther you pull, the faster the shot.' : 'Level ' + num + '. ' + level.wells.length + ' wells' + (level.moons.length ? ' and a moon' : '') + '.');
+    history.replaceState(null, '', '#' + num);
+    draw();
+  }, 20);
+}
+
+// canvas <-> world
+const sx = () => cv.width / level.bounds.w;
+function toWorld(ev) {
+  const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) / r.width * level.bounds.w, y: (ev.clientY - r.top) / r.height * level.bounds.h };
+}
+// pull vector -> shot (angle points away from the pull, speed grows with pull length)
+function shotFromPull(p) {
+  const dx = level.start.x - p.x, dy = level.start.y - p.y, len = Math.hypot(dx, dy);
+  const speed = Math.min(SPEED_MAX, Math.max(SPEED_MIN, SPEED_MIN + (len / 30) * (SPEED_MAX - SPEED_MIN)));
+  return { angle: Math.atan2(dy, dx), speed, len };
+}
+
+function drawBodies(t) {
+  const k = sx();
+  for (const b of bodiesAt(level, t)) {
+    const g = ctx.createRadialGradient(b.x * k, b.y * k, b.r * k * 0.5, b.x * k, b.y * k, b.r * k * (b.r < 2 ? 3 : 3.2));
+    g.addColorStop(0, css('--well') + 'aa'); g.addColorStop(1, css('--well') + '00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x * k, b.y * k, b.r * k * 3.2, 0, 7); ctx.fill();
+    ctx.fillStyle = css('--well'); ctx.beginPath(); ctx.arc(b.x * k, b.y * k, b.r * k, 0, 7); ctx.fill();
+  }
+}
+function drawPath(path, color, width, dashed, upto) {
+  const k = sx();
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dashed ? [6, 7] : []);
+  ctx.beginPath();
+  const n = Math.min(upto ?? path.length, path.length);
+  for (let i = 0; i < n; i++) { const [x, y] = path[i]; i ? ctx.lineTo(x * k, y * k) : ctx.moveTo(x * k, y * k); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function draw() {
+  if (!level) return;
+  const k = sx();
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const t = flight ? flight.path[Math.min(flight.i, flight.path.length - 1)][2] : 0;
+  for (const m of level.moons) {            // faint orbit rings
+    const w = level.wells[m.well]; ctx.strokeStyle = css('--dim') + '44'; ctx.lineWidth = 1; ctx.setLineDash([2, 5]);
+    ctx.beginPath(); ctx.arc(w.x * k, w.y * k, m.a * k, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  }
+  drawBodies(t);
+  // target
+  ctx.strokeStyle = css('--good'); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(level.target.x * k, level.target.y * k, level.target.r * k, 0, 7); ctx.stroke();
+  ctx.fillStyle = css('--good') + '33'; ctx.fill();
+  for (const tr of trails) drawPath(tr.path, tr.hit ? css('--good') : css('--dim') + '88', 2, false);
+  if (ghost) drawPath(ghost, css('--acc'), 2.5, true);
+  if (flight) {
+    drawPath(flight.path, css('--acc'), 2.5, false, flight.i + 1);
+    const [x, y] = flight.path[Math.min(flight.i, flight.path.length - 1)];
+    ctx.fillStyle = css('--ink'); ctx.beginPath(); ctx.arc(x * k, y * k, 5, 0, 7); ctx.fill();
+  }
+  // launch dot and aim
+  ctx.fillStyle = css('--acc'); ctx.beginPath(); ctx.arc(level.start.x * k, level.start.y * k, 7, 0, 7); ctx.fill();
+  const s = aim || (document.activeElement === cv ? kb : null);
+  if (s && !flight) {
+    const a = aim ? aim.angle : kb.angle, sp = aim ? aim.speed : kb.speed;
+    const p = simulate(level, a, sp, { path: true, pathEvery: 6 });
+    const cut = Math.min(p.path.length, 28);
+    drawPath(p.path, css('--ink') + 'bb', 2, true, cut);
+    ctx.strokeStyle = css('--acc'); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(level.start.x * k, level.start.y * k);
+    const L = (sp - SPEED_MIN) / (SPEED_MAX - SPEED_MIN) * 30 + 2;
+    ctx.lineTo((level.start.x - Math.cos(a) * L) * k, (level.start.y - Math.sin(a) * L) * k); ctx.stroke();
+  }
+}
+
+function fire(angle, speed) {
+  if (flight || !level) return;
+  const r = simulate(level, angle, speed, { path: true, pathEvery: 3 });
+  shots++; $('shots').textContent = shots;
+  flight = { path: r.path, i: 0, res: r };
+  ghost = null; aim = null;
+  requestAnimationFrame(step);
+}
+function step() {
+  if (!flight) return;
+  flight.i += 3;
+  draw();
+  if (flight.i < flight.path.length - 1) { requestAnimationFrame(step); return; }
+  const r = flight.res, hit = r.result === 'hit';
+  trails.push({ path: flight.path, hit }); flight = null;
+  if (hit) {
+    solved = true;
+    const b = Number(store.get(bestKey(num))) || Infinity;
+    if (shots < b) { store.set(bestKey(num), shots); $('best').textContent = shots; }
+    setMsg('Landed in ' + shots + (shots === 1 ? ' shot.' : ' shots.') + ' Press → for the next level.', 'good');
+  } else {
+    const why = { crash: 'Hit a body.', lost: 'Left the board.', timeout: 'Ran out of time.' }[r.result];
+    const near = r.minTarget;
+    setMsg(why + ' Closest approach to the ring: ' + Math.max(0, near - level.target.r).toFixed(0) + ' units outside it.', 'bad');
+  }
+  draw();
+}
+
+cv.addEventListener('pointerdown', (e) => { if (flight || !level) return; cv.setPointerCapture(e.pointerId); aim = shotFromPull(toWorld(e)); draw(); });
+cv.addEventListener('pointermove', (e) => { if (!aim) return; aim = shotFromPull(toWorld(e)); draw(); });
+cv.addEventListener('pointerup', (e) => {
+  if (!aim) return; const a = shotFromPull(toWorld(e)); aim = null;
+  if (a.len < 2) { setMsg('Pull farther from the launch dot before letting go.'); draw(); return; }
+  fire(a.angle, a.speed);
+});
+cv.addEventListener('pointercancel', () => { aim = null; draw(); });
+cv.addEventListener('focus', draw); cv.addEventListener('blur', draw);
+cv.addEventListener('keydown', (e) => {
+  const map = { ArrowLeft: () => kb.angle -= 0.02, ArrowRight: () => kb.angle += 0.02, ArrowUp: () => kb.speed = Math.min(SPEED_MAX, kb.speed + 0.5), ArrowDown: () => kb.speed = Math.max(SPEED_MIN, kb.speed - 0.5) };
+  if (map[e.key]) { map[e.key](); e.preventDefault(); draw(); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(kb.angle, kb.speed); }
+});
+$('prev').onclick = () => load(num - 1);
+$('next').onclick = () => load(num + 1);
+$('daily').onclick = () => load(todayNumber());
+$('clear').onclick = () => { trails = []; ghost = null; draw(); };
+$('hint').onclick = () => {
+  if (!level || flight) return;
+  const r = simulate(level, level.solution.angle, level.solution.speed, { path: true, pathEvery: 3 });
+  ghost = r.path; draw();
+  setMsg('The dashed amber line is one path that works (angle ' + (level.solution.angle * 180 / Math.PI).toFixed(0) + '°, speed ' + level.solution.speed.toFixed(1) + '). There are others.');
+};
+window.perihelion = { fire, get level() { return level; }, get state() { return { shots, solved, flying: !!flight, trails: trails.length }; }, load, kb };
+const start = parseInt(location.hash.slice(1), 10);
+load(Number.isFinite(start) && start > 0 ? start : 1);
+</script>
+</body>
+</html>

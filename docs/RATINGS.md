@@ -42,6 +42,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-11-26 | Lichen Garden | 2 | 3 | 3.5 | 2~ | 1.5 | 3 | **2.5** | 4.0 | medium |
 | 2026-11-27 | Dice Duel | 2 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.5** | 4.0 | medium |
 | 2026-11-28 | Gerrymander Lab | 2.5 | 3.5 | 3.5 | 2.5~ | 2 | 2.5 | **2.8** | 4.0 | medium |
+| 2026-11-29 | Perihelion | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -218,6 +219,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 86 engine checks pass. The closed form agrees with an independent RK4 integration of the damped-oscillator ODE (60 pendulums, worst error 8e-8). 6 of 6 engine mutants are caught. 25 checks in headless Chromium cover drawing, pause, presets, drag, share link, bad link, SVG equal to engine output and no overflow at 375 px; desktop and phone screenshots were read. Lissajous self-intersections match 2ab-a-b for 9 of 9 ratios at some phase, but at 9 of 72 phase counts the count was one lower and I did not explain it. Proof is 3.5, not 4: the oracle covers a simple formula, and the weakest mutant was caught by one check.
 **Scores:** Ambition 2 (one model, small UI), Craft 3.5, Proof 3.5, Delight 2~ (lowered on purpose after the outside verdicts; judged from screenshots only), Use 1.5 (a toy; SVG export is a minor use), Originality 2 (a known instrument, plus the interval read-out). Mean 2.4, cap 4.0.
 **Biggest gap:** no person has tried it, so Delight and Use are guesses; the crossing-count dip is also unexplained.
+
+### Perihelion: 2.6 (2026-11-29)
+**Verdict:** A correct, polished gravity-shot puzzle with endless proven-solvable levels; nobody has played it, and I cannot tell whether the levels are fun rather than merely solvable.
+**Evidence:** 13 Node tests pass. Circular period is within 0.2% of Kepler, elliptical apsides follow vis-viva, angular momentum drift is below 1e-4. An independent Python RK4 integrator (step 0.01, no shared code but the same physical model) agrees with the leapfrog engine on 120 of 120 random shots and 302 position checks, and confirms 59 of 59 solver-found solutions; a negative control shows off-aim shots miss in both. Levels 1 to 30 are deterministic, solvable and non-trivial. 14 hand-made mutants were all caught by the fast tests, without separating assertion failures from timeouts, and the oracle tests were not run against them. Headless Chromium (10 checks) passes; the first run failed on a real drawing bug, since fixed. I read the desktop and phone screenshots. Proof is 3.5, not 4: the oracle shares my model, and only Chromium was tried.
+**Scores:** Ambition 2.5 (engine, solver-backed level generator and an interactive page working together), Craft 3.5, Proof 3.5, Delight 2.5~ (a goal and a preview on load, but judged only from screenshots, and outside verdicts say to distrust more), Use 1.5 (a casual game, not a tool people return to), Originality 2 (gravity-shot games exist; the search-proven endless levels are the fresh part). Mean 2.58, shown as 2.6; cap 4.0.
+**Biggest gap:** no person has played it, so Delight and Use are guesses; the solver proves levels solvable but nothing measures how hard or fun they are, and phone play (small launch dot, pull goes off the board) was not tested on a device.
 
 ## Re-ratings after outside verdicts
 
