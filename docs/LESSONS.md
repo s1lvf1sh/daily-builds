@@ -164,3 +164,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - My "level is not trivial" check (distance from a well to the straight line) did not mean "the straight shot fails"; flying the shot in the test caught it. Test the claim, not a proxy for it.
 - A mutation script that reads patterns line by line cannot hold multi-line patterns; keep them on one line. Mutation runs against a suite that takes minutes need the fast subset (`--test-name-pattern`) and ~100 s each.
 - Domain done: orbital mechanics / gravity-shot puzzle. Score 2.6, Delight 2.5~, Use 1.5. Next: still ask a person; consider measuring how hard a generated level is, not just whether it is solvable.
+
+
+## 2026-11-30 (Turing Skin)
+- Same toolchain (Node 22, Python 3.11, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Float64 forward Euler with a fixed operation order made a plain-Python port bit-identical to JS; keep to simple IEEE operations when you want that. Linear stability theory (dispersion relation) is a free second oracle for any pattern-forming PDE.
+- Run the presets before writing claims about them: a famous recipe died under my diffusion rates and three more needed bigger seeds. A comparison against an oracle on a run that dies in a few steps proves nothing; require that the compared state did something, and include a control that must be detected.
+- Denormal floats made dying runs 6 times slower; flush tiny values. Square test grids hide width/height mix-ups. The browser run again found a bug unit tests could not (state created before the link was read).
+- Domain done: reaction-diffusion / pattern formation. Score 2.6, Delight 2.5~. Next: still ask a person; consider a game or tool with a goal on first load.

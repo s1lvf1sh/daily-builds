@@ -265,6 +265,15 @@
       "url": "builds/perihelion/",
       "rating": 2.6,
       "status": "complete"
+    },
+    {
+      "title": "Turing Skin",
+      "slug": "turing-skin",
+      "date": "2026-11-30",
+      "blurb": "A dish of two reacting, diffusing chemicals: spots, stripes and mazes grow out of nothing, drag to draw and click a map of recipes; checked bit for bit against an independent Python integrator, linear stability theory and 28 engine mutants.",
+      "url": "builds/turing-skin/",
+      "rating": 2.6,
+      "status": "complete"
     }
   ]
 }
