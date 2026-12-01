@@ -274,6 +274,15 @@
       "url": "builds/turing-skin/",
       "rating": 2.6,
       "status": "complete"
+    },
+    {
+      "title": "Three Shadows",
+      "slug": "three-shadows",
+      "date": "2026-12-01",
+      "blurb": "A hidden figure of cubes casts three shadows: rebuild any figure that casts the same three, with the fewest and most cubes and the number of answers worked out exactly; checked against an independent brute force and 17 engine mutants.",
+      "url": "builds/three-shadows/",
+      "rating": 2.4,
+      "status": "complete"
     }
   ]
 }

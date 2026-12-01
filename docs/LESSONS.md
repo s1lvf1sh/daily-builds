@@ -171,3 +171,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Run the presets before writing claims about them: a famous recipe died under my diffusion rates and three more needed bigger seeds. A comparison against an oracle on a run that dies in a few steps proves nothing; require that the compared state did something, and include a control that must be detected.
 - Denormal floats made dying runs 6 times slower; flush tiny values. Square test grids hide width/height mix-ups. The browser run again found a bug unit tests could not (state created before the link was read).
 - Domain done: reaction-diffusion / pattern formation. Score 2.6, Delight 2.5~. Next: still ask a person; consider a game or tool with a goal on first load.
+
+
+## 2026-12-01 (Three Shadows)
+- Same toolchain (Node 22, Python 3.11, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A pure-Python subset enumeration (up to 16 usable cells) is a quick independent oracle for exact counting and minimum.
+- A search that stops at a count limit cannot also supply a trustworthy minimum; a test that compares capped against full runs caught it. Mutation again exposed a missing test (decoder size limit). A mutant that makes a loop run forever is only "killed" by timeout: say so.
+- Screenshot early; the isometric view was cut off. Write mutant results into notes only after the run finishes.
+- A Bash command mentioning scratch paths with `rm -rf` tripped the safety check; use `mkdir -p` and fresh directories instead.
+- Domain done: voxel silhouette puzzle. Score 2.4, Delight 2~. Next: still ask a person; consider daily puzzles or something with a reason to return.

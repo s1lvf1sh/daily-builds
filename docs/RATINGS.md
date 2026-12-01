@@ -44,6 +44,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-11-28 | Gerrymander Lab | 2.5 | 3.5 | 3.5 | 2.5~ | 2 | 2.5 | **2.8** | 4.0 | medium |
 | 2026-11-29 | Perihelion | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 | 2026-11-30 | Turing Skin | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
+| 2026-12-01 | Three Shadows | 2.5 | 3.5 | 3.5 | 2~ | 1.5 | 1.5 | **2.4** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -232,6 +233,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 15 Node tests pass. An independent plain-Python integrator agrees bit for bit on 3 parameter sets (1,024 of 1,024 cells, 300 steps), with a control (F changed by 0.3%) that is detected. Measured growth rates of 12 Fourier modes match the discrete dispersion relation within 0.0015 per step and the fastest mode is the predicted one. u + v is conserved to under 1e-9, steady states are fixed points, and shifting the start shifts the result exactly. 27 of 28 hand-made mutants were caught; the survivor is equivalent. Headless Chromium (22 checks) passes, and the run found a real bug (shared links lost the recipe), since fixed. I read desktop and phone screenshots. Proof is 3.5, not 4: the oracle shares my model, only Chromium was tried, and no person has used it.
 **Scores:** Ambition 2.5 (engine, stability theory, spectrum readout and an interactive map and dish), Craft 3.5, Proof 3.5, Delight 2.5~ (something is growing on load and any drag changes it, but I judged only from screenshots), Use 1.5 (a toy and a small teaching aid, not a tool people return to), Originality 2 (Gray-Scott dishes are common; the map with the steady-state boundary and the checks are the fresh part). Mean 2.58, shown as 2.6; cap 4.0.
 **Biggest gap:** no person has tried it, so Delight and Use are guesses; the map says where a busy steady state exists but not which pattern appears where, and the six recipe names were checked only for staying alive and patterned, not for looking like their names.
+
+### Three Shadows: 2.4 (2026-12-01)
+**Verdict:** A correct, tidy silhouette puzzle whose counts and minimums are checked against a brute force, but the genre is common and no person has tried it.
+**Evidence:** 10 Node tests pass. An independent Python brute force agrees on 60 of 60 small cases (count, fewest cubes, feasibility; 17 impossible), branch and bound equals full counting on 25 puzzles, and 36 generated puzzles (12 each for n of 3, 4, 5) re-verify. 16 of 17 mutants caught (1 equivalent; one kill is only by timeout). Headless Chromium with real clicks: 12 of 12 checks, and I read desktop and phone screenshots. Proof is 3.5, not 4: the oracle only reaches n up to 4 with 16 usable cells, only Chromium was tried, and nobody has used it.
+**Scores:** Ambition 2.5 (exact counter, branch and bound, generator, codec, UI), Craft 3.5, Proof 3.5, Delight 2~ (a goal on load, but judged only from screenshots), Use 1.5 (a casual puzzle), Originality 1.5 (silhouette puzzles exist; the answer count and proven minimum are the fresh part). Mean 2.42, shown as 2.4; cap 4.0.
+**Biggest gap:** no person has played it, so I do not know whether it is fun, or whether thousands of valid answers make it feel loose.
 
 ## Re-ratings after outside verdicts
 

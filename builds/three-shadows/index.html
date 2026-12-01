@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Shadows</title>
+<style>
+:root{--bg:#14161c;--panel:#1d2029;--ink:#e8e6df;--mute:#9aa0ad;--lit:#f2c14e;--ok:#6fcf97;--bad:#ef6a5b;--line:#343947}
+@media (prefers-color-scheme:light){:root{--bg:#f4f1e8;--panel:#fffdf7;--ink:#1d1f26;--mute:#5d6370;--lit:#d9961a;--ok:#1f9a5a;--bad:#d1432f;--line:#cfc9b8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{margin:.2em 0 0;font-size:1.6rem}p.lead{color:var(--mute);margin:.2em 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#iso{width:100%;max-width:440px;height:auto;touch-action:manipulation}
+.shad{display:flex;gap:10px;flex-wrap:wrap}
+.shad figure{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.8rem;color:var(--mute)}
+canvas.sh{width:120px;height:120px;border-radius:6px}
+.layers{display:flex;gap:8px;flex-wrap:wrap}
+.layers figure{margin:0;text-align:center;font-size:.75rem;color:var(--mute)}
+canvas.ly{width:104px;height:104px;border:1px solid var(--line);border-radius:6px;cursor:pointer;touch-action:manipulation}
+button,select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--lit)}
+#status{font-weight:600;min-height:1.5em}#status.win{color:var(--ok)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+small{color:var(--mute)}
+</style></head><body><main>
+<h1>Three Shadows</h1>
+<p class="lead">A hidden figure of cubes casts three shadows: from above, the front and the right. Build any figure in the cube that casts the same three. Click a square in a layer to add or remove a cube.</p>
+<div class="ctl">
+ <label>Size <select id="size"><option>3</option><option selected>4</option><option>5</option></select></label>
+ <button id="new">New puzzle</button><button id="clear">Clear</button><button id="hint">Show a smallest answer</button><button id="share">Copy link</button>
+ <span id="status" role="status" aria-live="polite"></span>
+</div>
+<div class="row">
+ <div class="card" style="flex:1 1 300px"><canvas id="iso" width="440" height="360" aria-label="Your figure, seen at an angle"></canvas></div>
+ <div class="card" style="flex:1 1 300px">
+  <b>Shadows</b> <small>yellow = wanted; red = your figure casts a shadow that is not wanted; hollow = still missing</small>
+  <div class="shad" id="shad"></div>
+  <p id="facts"></p>
+ </div>
+</div>
+<div class="card" style="margin-top:16px"><b>Layers</b> <small>bottom layer first. Rows run front to back, columns left to right.</small><div class="layers" id="layers"></div></div>
+</main>
+<script type="module">
+import {idx,shadows,sameShadows,solve,makePuzzle,encode,decode,maxVoxels} from './src/engine.mjs';
+let n=4,P=null,vox=null,hinted=false;
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function load(p){P=p;n=p.n;vox=new Uint8Array(n*n*n);hinted=false;$('size').value=n;build();draw();}
+function fresh(){const seed=(Math.random()*1e9)|0;load(makePuzzle(n=+$('size').value,seed));history.replaceState(null,'','#'+encode(P.n,P.target));}
+function build(){
+ const L=$('layers');L.innerHTML='';
+ for(let z=0;z<n;z++){const f=document.createElement('figure');const c=document.createElement('canvas');c.width=c.height=208;c.className='ly';c.tabIndex=0;c.dataset.z=z;c.setAttribute('aria-label','Layer '+(z+1));
+  c.onclick=e=>{const r=c.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*n),y=Math.floor((e.clientY-r.top)/r.height*n);toggle(x,y,z)};
+  f.append(c,'layer '+(z+1));L.append(f);}
+ const S=$('shad');S.innerHTML='';
+ for(const k of ['top','front','side']){const f=document.createElement('figure');const c=document.createElement('canvas');c.width=c.height=240;c.className='sh';c.id='sh-'+k;f.append(c,k==='top'?'from above':k==='front'?'from the front':'from the right');S.append(f);}
+}
+function toggle(x,y,z){const i=idx(n,x,y,z);vox[i]^=1;hinted=false;draw();}
+function grid(c,n,fn){const g=c.getContext('2d'),s=c.width/n;g.clearRect(0,0,c.width,c.height);for(let a=0;a<n;a++)for(let b=0;b<n;b++){fn(g,b*s,a*s,s,a,b);}}
+function draw(){
+ const cur=shadows(n,vox),T=P.target,lit=css('--lit'),bad=css('--bad'),line=css('--line'),ink=css('--ink');
+ // shadows: row = depth axis shown; for top rows=y (front at bottom), for front/side rows=z (up is top)
+ for(const k of ['top','front','side']){const c=$('sh-'+k);
+  grid(c,n,(g,px,py,s,a,b)=>{ // a = row from top, b = col
+   const row=k==='top'?n-1-a:n-1-a; // top: y=0 is front shown at bottom; others: z=0 at bottom
+   const w=T[k][b+n*row],h=cur[k][b+n*row];
+   g.strokeStyle=line;g.strokeRect(px+.5,py+.5,s-1,s-1);
+   if(w&&h){g.fillStyle=lit;g.fillRect(px+3,py+3,s-6,s-6);}
+   else if(w){g.strokeStyle=lit;g.lineWidth=3;g.strokeRect(px+6,py+6,s-12,s-12);g.lineWidth=1;}
+   else if(h){g.fillStyle=bad;g.fillRect(px+3,py+3,s-6,s-6);}
+  });}
+ // layers
+ const mx=maxVoxels(n,T);
+ document.querySelectorAll('canvas.ly').forEach(c=>{const z=+c.dataset.z;
+  grid(c,n,(g,px,py,s,y,x)=>{g.strokeStyle=line;g.strokeRect(px+.5,py+.5,s-1,s-1);
+   const i=idx(n,x,y,z);
+   if(!mx[i]){g.fillStyle=line;g.globalAlpha=.35;g.fillRect(px+1,py+1,s-2,s-2);g.globalAlpha=1;}
+   if(vox[i]){g.fillStyle=mx[i]?lit:bad;g.fillRect(px+4,py+4,s-8,s-8);}
+  });
+  // clicking greyed cells (shadow-forbidden) is allowed; they show red and the shadow shows the problem
+ });
+ iso();
+ const win=sameShadows(cur,T);const cnt=vox.reduce((a,b)=>a+b,0);
+ const st=$('status');st.textContent=win?`Solved with ${cnt} cubes${cnt===P.info.min&&P.info.minExact?' — the fewest possible!':' (the fewest possible is '+P.info.min+')'}`:`${cnt} cubes placed`;st.className=win?'win':'';
+ const i=P.info;$('facts').innerHTML=`In the ${n}×${n}×${n} cube, the shadows can be matched by figures of ${i.minExact?'':'about '}${i.min} to ${i.max} cubes. Number of different answers: <b>${i.count.toLocaleString()}${i.capped?'+':''}</b>.<br><small>Grey layer squares can never be used: some shadow rules them out.</small>`;
+}
+function iso(){const c=$('iso'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ const s=Math.min(c.width/(n*1.8),c.height/(n*2.1)),ox=c.width/2,oy=c.height/2;
+ const P2=(x,y,z)=>[ox+(x-y)*s*0.866,oy+(x+y)*s*0.5-z*s];
+ const lit=css('--lit'),line=css('--line'),mx=maxVoxels(n,P.target);
+ // floor
+ g.strokeStyle=line;g.beginPath();for(let i=0;i<=n;i++){let a=P2(i,0,0),b=P2(i,n,0);g.moveTo(...a);g.lineTo(...b);a=P2(0,i,0);b=P2(n,i,0);g.moveTo(...a);g.lineTo(...b);}g.stroke();
+ const order=[];for(let z=0;z<n;z++)for(let y=n-1;y>=0;y--)for(let x=n-1;x>=0;x--)if(vox[idx(n,x,y,z)])order.push([x,y,z]);
+ order.sort((a,b)=>(a[2]-b[2])||((a[0]+a[1])-(b[0]+b[1]))).reverse().reverse();
+ for(const [x,y,z] of order){const ok=mx[idx(n,x,y,z)];const base=ok?lit:css('--bad');
+  const face=(pts,sh)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=base;g.globalAlpha=sh;g.fill();g.globalAlpha=1;g.strokeStyle='rgba(0,0,0,.45)';g.stroke();};
+  face([P2(x,y,z+1),P2(x+1,y,z+1),P2(x+1,y+1,z+1),P2(x,y+1,z+1)],1);
+  face([P2(x,y+1,z),P2(x+1,y+1,z),P2(x+1,y+1,z+1),P2(x,y+1,z+1)],.7);
+  face([P2(x+1,y,z),P2(x+1,y+1,z),P2(x+1,y+1,z+1),P2(x+1,y,z+1)],.5);}
+}
+$('new').onclick=fresh;$('size').onchange=fresh;
+$('clear').onclick=()=>{vox.fill(0);draw();};
+$('hint').onclick=()=>{vox=Uint8Array.from(P.info.witness);draw();};
+$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy link',1500);}catch{prompt('Copy this link',location.href)}};
+addEventListener('hashchange',init);
+function init(){const d=decode(location.hash.slice(1));if(d){const s=solve(d.n,d.target);if(s.feasible){load({n:d.n,target:d.target,info:s});return;}}fresh();}
+matchMedia('(prefers-color-scheme:light)').onchange=()=>draw();
+window.__ts={get vox(){return vox},get P(){return P},toggle,draw};
+init();
+</script></body></html>
