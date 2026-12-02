@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nonogram Forge</title>
+<style>
+:root{--bg:#f6f3ec;--ink:#241f1a;--mute:#7a7066;--line:#cfc6b8;--cell:#fffdf8;--fill:#2d3a4a;--cross:#b0a698;--accent:#c4552d;--ok:#2f7d4f;--bad:#c0392b;--done:#b9b0a2;--panel:#ece6da;--hint:#e7b53c}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--ink:#ece6da;--mute:#9a9082;--line:#403a33;--cell:#26231f;--fill:#e8dcc4;--cross:#6b6256;--accent:#e2784f;--ok:#5cb97f;--bad:#e8695b;--done:#5d564b;--panel:#2a2621;--hint:#d9a62e}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font:700 1.6rem/1.2 Georgia,serif;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true],button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible,.cell:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.bar .grow{flex:1}
+#status{min-height:1.5em;font-weight:600}
+#status.good{color:var(--ok)} #status.warn{color:var(--bad)}
+.stage{overflow-x:auto;padding-bottom:8px}
+table.board{border-collapse:separate;border-spacing:0;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.board td{padding:0}
+.cluec,.cluer{font-variant-numeric:tabular-nums;font-size:calc(var(--cs)*.5);color:var(--ink);font-weight:600}
+.cluec{vertical-align:bottom;text-align:center;padding:0 0 3px}
+.cluec div{height:calc(var(--cs)*.58);line-height:calc(var(--cs)*.58)}
+.cluer{text-align:right;padding-right:6px;white-space:nowrap}
+.cluer span,.cluec div{display:block}
+.cluer span{display:inline-block;margin-left:.4em}
+.done{color:var(--done);text-decoration:line-through}
+.cell{width:var(--cs);height:var(--cs);background:var(--cell);border:1px solid var(--line);display:block;cursor:pointer;position:relative;padding:0;margin:0;border-radius:0;min-height:0}
+.cell:hover{border-color:var(--line)}
+.cell.f{background:var(--fill)}
+.cell.x::after{content:"";position:absolute;left:28%;top:28%;right:28%;bottom:28%;background:linear-gradient(45deg,transparent 45%,var(--cross) 45%,var(--cross) 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,var(--cross) 45%,var(--cross) 55%,transparent 55%)}
+.cell.bad{outline:3px solid var(--bad);outline-offset:-3px;z-index:1}
+.cell.hint{box-shadow:inset 0 0 0 4px var(--hint);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:inset 0 0 0 7px var(--hint)}}
+@media (prefers-reduced-motion:reduce){.cell.hint{animation:none}}
+.g5-r{border-right-color:var(--ink)!important}.g5-b{border-bottom-color:var(--ink)!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}
+.panel h2{font-size:1rem;margin:0 0 4px}
+.how{color:var(--mute);font-size:.92rem}
+.won .cell.f{background:var(--accent)}
+.won .cell.x::after{display:none}
+.verdict{font-weight:600}
+.verdict.u{color:var(--ok)} .verdict.g{color:var(--hint)} .verdict.m{color:var(--bad)}
+input[type=text]{font:inherit;background:var(--cell);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;width:100%}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Nonogram Forge</h1>
+<p class="sub">Fill the cells so each row and column shows runs of the lengths in its clue. Then draw your own and find out if it can be solved by logic alone.</p>
+
+<div class="tabs" role="group" aria-label="Puzzle">
+  <button id="m-daily" aria-pressed="false">Today's puzzle</button>
+  <button id="m-5" aria-pressed="false">Small 5×5</button>
+  <button id="m-10" aria-pressed="false">Medium 10×10</button>
+  <button id="m-15" aria-pressed="false">Large 15×15</button>
+  <button id="m-draw" aria-pressed="false">Draw your own</button>
+</div>
+
+<div class="bar" id="playbar">
+  <span id="timer" aria-label="Time">0:00</span>
+  <span class="grow"></span>
+  <button id="tool" aria-pressed="false" title="Switch between filling and crossing out (or use right click)">Tool: fill</button>
+  <button id="check">Check</button>
+  <button id="hintb">Hint</button>
+  <button id="reset">Clear</button>
+  <button id="newp">New puzzle</button>
+</div>
+<div class="bar" id="drawbar" hidden>
+  <button id="size-minus" aria-label="Narrower">−</button><span id="size-label"></span><button id="size-plus" aria-label="Wider">+</button>
+  <button id="hminus" aria-label="Shorter">−</button><span id="hlabel"></span><button id="hplus" aria-label="Taller">+</button>
+  <span class="grow"></span>
+  <button id="dclear">Clear picture</button>
+  <button id="dfix">Fix it for me</button>
+  <button id="dplay">Play it</button>
+</div>
+<div id="status" role="status" aria-live="polite"></div>
+
+<div class="stage"><table class="board" id="board" aria-label="Nonogram board"></table></div>
+
+<div class="panel" id="drawinfo" hidden>
+  <h2>Is your picture a good puzzle?</h2>
+  <div class="verdict" id="verdict"></div>
+  <div class="how" id="verdict2"></div>
+</div>
+
+<div class="panel">
+  <h2>Share</h2>
+  <div class="bar"><button id="copy">Copy link to this puzzle</button><span id="copied" class="how"></span></div>
+  <p class="how">The link holds the whole picture, so whoever opens it can play it (and could read the answer from the link).</p>
+</div>
+
+<div class="panel how">
+  <h2>How it works</h2>
+  <p>Left click or drag to fill, right click or the Tool button to cross out. <b>Check</b> marks any cell the clues rule out, <b>Hint</b> points at one cell that logic forces. Every puzzle from the first four buttons is generated so that line logic alone solves it, with no guessing. Draw your own and the verdict counts how many answers your picture's clues really have.</p>
+</div>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -45,6 +45,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-11-29 | Perihelion | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 | 2026-11-30 | Turing Skin | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 | 2026-12-01 | Three Shadows | 2.5 | 3.5 | 3.5 | 2~ | 1.5 | 1.5 | **2.4** | 4.0 | medium |
+| 2026-12-02 | Nonogram Forge | 2.5 | 3.5 | 3.5 | 2~ | 2 | 1.5 | **2.5** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -239,6 +240,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 10 Node tests pass. An independent Python brute force agrees on 60 of 60 small cases (count, fewest cubes, feasibility; 17 impossible), branch and bound equals full counting on 25 puzzles, and 36 generated puzzles (12 each for n of 3, 4, 5) re-verify. 16 of 17 mutants caught (1 equivalent; one kill is only by timeout). Headless Chromium with real clicks: 12 of 12 checks, and I read desktop and phone screenshots. Proof is 3.5, not 4: the oracle only reaches n up to 4 with 16 usable cells, only Chromium was tried, and nobody has used it.
 **Scores:** Ambition 2.5 (exact counter, branch and bound, generator, codec, UI), Craft 3.5, Proof 3.5, Delight 2~ (a goal on load, but judged only from screenshots), Use 1.5 (a casual puzzle), Originality 1.5 (silhouette puzzles exist; the answer count and proven minimum are the fresh part). Mean 2.42, shown as 2.4; cap 4.0.
 **Biggest gap:** no person has played it, so I do not know whether it is fun, or whether thousands of valid answers make it feel loose.
+
+### Nonogram Forge: 2.5 (2026-12-02)
+**Verdict:** A correct nonogram player whose drawing mode honestly counts the answers of your clues, but the genre is old and no person has tried it.
+**Evidence:** 13 Node tests pass. An independent Python oracle that enumerates every grid of 3×3, 4×4, 5×4 and 4×5 and groups them by clues agrees on 2845 puzzles (counts and the unique solution) and its brute-force line solver agrees on 3000 cases. 60 generated puzzles are unique and logic-solvable. 21 of 23 valid mutants caught (2 equivalent, one kill only by timeout). Headless Chromium with real input: 14 of 14 checks, and I read desktop and phone screenshots. Proof is 3.5, not 4: the oracle only reaches grids of 20 cells, so the 10×10 and 15×15 puzzles are checked against the engine's own source picture, only Chromium was tried and nobody has used it.
+**Scores:** Ambition 2.5 (DP line solver, counter, generator, repair, codec, UI), Craft 3.5, Proof 3.5, Delight 2~ (a goal on load, but judged only from screenshots), Use 2 (the uniqueness check helps puzzle makers, a small audience), Originality 1.5 (nonograms and editors exist; the in-page answer count and repair are the fresh part). Mean 2.5, shown as 2.5; cap 4.0.
+**Biggest gap:** no person has played it, so I do not know whether random blob puzzles are pleasant or whether anyone would draw and share their own.
 
 ## Re-ratings after outside verdicts
 

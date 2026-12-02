@@ -179,3 +179,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Screenshot early; the isometric view was cut off. Write mutant results into notes only after the run finishes.
 - A Bash command mentioning scratch paths with `rm -rf` tripped the safety check; use `mkdir -p` and fresh directories instead.
 - Domain done: voxel silhouette puzzle. Score 2.4, Delight 2~. Next: still ask a person; consider daily puzzles or something with a reason to return.
+
+
+## 2026-12-02 (Nonogram Forge)
+- Same toolchain (Node 22, Python 3.11, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Enumerating every small grid and grouping by its clues is a free independent oracle for solution counts. A pure-Python 2^20 enumeration took about 30 s; keep oracle data files under about 500 KB.
+- Tests all passing first time proved little: mutants found a missing size-limit test, and one of my own mutants was a no-op. Check the mutant list for no-ops and equivalents before counting.
+- `display:flex` overrides the `hidden` attribute, so two toolbars showed at once; only a screenshot saw it. Random generated pictures looked like slabs until I read one, so add a texture filter to any generator.
+- Run `git diff builds.json` after rewriting it (`json.dumps(indent=2)` matched the file's format this time).
+- Domain done: nonograms / picture logic puzzle. Score 2.5, Delight 2~. Next: still ask a person; consider something where the visitor makes a thing and shares it.

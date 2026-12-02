@@ -283,6 +283,15 @@
       "url": "builds/three-shadows/",
       "rating": 2.4,
       "status": "complete"
+    },
+    {
+      "title": "Nonogram Forge",
+      "slug": "nonogram-forge",
+      "date": "2026-12-02",
+      "blurb": "A nonogram player with a daily puzzle and a drawing mode that counts how many pictures share your clues and whether logic alone solves it; checked against an independent oracle over every small grid, 3000 brute-force line cases and 23 engine mutants.",
+      "url": "builds/nonogram-forge/",
+      "rating": 2.5,
+      "status": "complete"
     }
   ]
 }

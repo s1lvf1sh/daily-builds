@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 2 Dec 2026 | [Nonogram Forge](builds/nonogram-forge/) | A nonogram player with a daily puzzle and a drawing mode that counts how many pictures share your clues and whether logic alone solves it; checked against an independent oracle over every small grid, 3000 brute-force line cases and 23 engine mutants | 2.5 |
 | 1 Dec 2026 | [Three Shadows](builds/three-shadows/) | A hidden figure of cubes casts three shadows: rebuild any figure that casts the same three, with the fewest and most cubes and the number of answers worked out exactly; checked against an independent brute force and 17 engine mutants | 2.4 |
 | 30 Nov 2026 | [Turing Skin](builds/turing-skin/) | A dish of two reacting, diffusing chemicals: spots, stripes and mazes grow out of nothing, drag to draw and click a map of recipes; checked bit for bit against an independent Python integrator, linear stability theory and 28 engine mutants | 2.6 |
 | 29 Nov 2026 | [Perihelion](builds/perihelion/) | A gravity-slingshot puzzle: pull back, let go and bend the shot around wells onto the ring, on endless levels proven solvable; checked against Kepler's laws, an independent RK4 integrator and 14 engine mutants | 2.6 |
