@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio Ramp</title>
+<style>
+:root{--bg:#f6f5f2;--ink:#1d1c1a;--mute:#5d5a55;--line:#d9d6cf;--card:#fff;--acc:#1b4fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#161513;--ink:#f1efea;--mute:#a9a49b;--line:#3a3833;--card:#201f1c;--acc:#8fb0ff}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:28px 0 8px}
+p.lead{margin:0 0 16px;color:var(--mute);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ramp{margin-bottom:14px}
+.ramphead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}
+.ramphead label{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mute)}
+input[type=text]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:9em}
+input[type=range]{width:150px}
+input.hue{-webkit-appearance:none;appearance:none;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 50%),hsl(120 70% 45%),hsl(180 70% 45%),hsl(240 80% 60%),hsl(300 70% 55%),hsl(360 80% 55%))}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.ladder{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.sw{min-width:0;overflow:hidden;border:2px solid transparent;border-radius:8px;min-height:84px;padding:6px 4px;display:flex;flex-direction:column;justify-content:space-between;font-size:.74rem;cursor:pointer;text-align:center;font-family:inherit;line-height:1.25}
+.sw b{font-size:.9rem}
+.sw.ref{outline:3px solid var(--acc);outline-offset:2px}
+.sw .badge{font-weight:700}
+.sw .hex{font-family:ui-monospace,Menlo,monospace;font-size:.68rem;opacity:.9}
+.hint{font-size:.85rem;color:var(--mute)}
+table{border-collapse:collapse;font-size:.9rem}
+td,th{padding:4px 12px 4px 0;text-align:left}
+.preview{display:grid;gap:12px;border-radius:12px;padding:18px}
+.preview .pc{border-radius:10px;padding:16px;display:grid;gap:8px}
+.preview .btn{display:inline-block;padding:8px 16px;border-radius:8px;font-weight:600;width:max-content}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+textarea{width:100%;height:150px;font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.pairs{font-size:.88rem}
+.good{color:#0b6b2e}@media (prefers-color-scheme:dark){.good{color:#6fdc8f}}
+@media(max-width:620px){.sw .hex{font-size:.56rem}.ladder{grid-template-columns:repeat(6,minmax(0,1fr))}.sw{min-height:74px}input[type=range]{width:120px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Ratio Ramp</h1>
+<p class="lead">Colour ramps where <b>contrast depends only on how many steps apart two colours are</b>, whatever their hue. Pick hues, click a swatch, and every other swatch shows its contrast against it. Steps 5 apart always pass AA for text.</p>
+
+<div class="card" id="start">
+  <div class="row">
+    <label for="brandhex"><b>Start from your colour</b></label>
+    <input type="text" id="brandhex" placeholder="#1d6fe0" aria-label="Brand colour hex" maxlength="7">
+    <button id="usebrand" class="primary">Build a ramp from it</button>
+    <span class="hint" id="brandout" role="status"></span>
+  </div>
+</div>
+
+<h2>Ramps</h2>
+<div id="ramps"></div>
+<div class="row"><button id="add">Add a ramp</button><button id="share">Copy share link</button><span class="hint" id="msg" role="status"></span></div>
+
+<h2>The rule</h2>
+<div class="card">
+<table id="rule"><thead><tr><th>Steps apart</th><th>Contrast</th><th>Good for</th></tr></thead><tbody></tbody></table>
+<p class="hint">Contrast is (Y₁+0.05)/(Y₂+0.05) for WCAG relative luminance Y. Each step divides (Y+0.05) by the same factor, 21<sup>1/10</sup> = 1.335, so the ratio between two steps is that factor to the power of their distance. Hex values are rounded to 8 bits, so measured values sit within 1.5% of the design.</p>
+</div>
+
+<h2>Try it</h2>
+<div class="row"><label><input type="checkbox" id="dark"> Dark theme (flip the ladder)</label><span class="hint">Uses ramp 1 as the brand and the last ramp as the neutral.</span></div>
+<div class="preview" id="preview"></div>
+<div class="pairs hint" id="pairs"></div>
+
+<h2>Export</h2>
+<div class="card">
+  <div class="row" style="margin-bottom:8px"><button data-fmt="css" class="primary">CSS variables</button><button data-fmt="json">JSON</button><button data-fmt="hex">Hex list</button><button id="copy">Copy</button></div>
+  <textarea id="out" readonly aria-label="Exported ramps"></textarea>
+</div>
+
+<h2>How it was checked</h2>
+<p class="hint">The same ramp maker is run against an independent Python oracle (contrast of every pair in 216 ramps, WCAG and OKLab reference values, a brute-force scan of the 8-bit colour cube for vividness) and a Node test suite. Not checked: how the colours look on real screens, or by colour-blind users. Contrast ratios say nothing about colour-blindness. See the README in this folder.</p>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

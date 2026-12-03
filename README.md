@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 3 Dec 2026 | [Ratio Ramp](builds/ratio-ramp/) | Colour ramps where contrast depends only on how many steps apart two colours are, in any hue: click a swatch to see every contrast, build a ramp from your brand hex and export CSS; checked against an independent Python oracle over 216 ramps, a brute-force vividness scan and 26 of 28 engine mutants | 2.5 |
 | 2 Dec 2026 | [Nonogram Forge](builds/nonogram-forge/) | A nonogram player with a daily puzzle and a drawing mode that counts how many pictures share your clues and whether logic alone solves it; checked against an independent oracle over every small grid, 3000 brute-force line cases and 23 engine mutants | 2.5 |
 | 1 Dec 2026 | [Three Shadows](builds/three-shadows/) | A hidden figure of cubes casts three shadows: rebuild any figure that casts the same three, with the fewest and most cubes and the number of answers worked out exactly; checked against an independent brute force and 17 engine mutants | 2.4 |
 | 30 Nov 2026 | [Turing Skin](builds/turing-skin/) | A dish of two reacting, diffusing chemicals: spots, stripes and mazes grow out of nothing, drag to draw and click a map of recipes; checked bit for bit against an independent Python integrator, linear stability theory and 28 engine mutants | 2.6 |

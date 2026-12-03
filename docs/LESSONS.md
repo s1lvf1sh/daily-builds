@@ -187,3 +187,9 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - `display:flex` overrides the `hidden` attribute, so two toolbars showed at once; only a screenshot saw it. Random generated pictures looked like slabs until I read one, so add a texture filter to any generator.
 - Run `git diff builds.json` after rewriting it (`json.dumps(indent=2)` matched the file's format this time).
 - Domain done: nonograms / picture logic puzzle. Score 2.5, Delight 2~. Next: still ask a person; consider something where the visitor makes a thing and shares it.
+
+
+## 2026-12-03 (Ratio Ramp)
+- Same toolchain (Node 22, Python 3.11, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Recomputing the headline claim (contrast of every pair) from the output hex strings in Python is a cheap independent oracle for a design-maths tool; a stride-3 brute force over the 8-bit colour cube runs in about 2 s.
+- Choosing the nearest 8-bit neighbour by one criterion can break another (a "grey" ramp gained tint); test each promise separately. Phone width again found an overflow (grid columns need `minmax(0,1fr)`); read page copy against measured numbers.
+- Domain done: colour ramps / accessible contrast. Score 2.5, Delight 2~. Next: still ask a person; consider more tools for working people rather than puzzles.

@@ -292,6 +292,15 @@
       "url": "builds/nonogram-forge/",
       "rating": 2.5,
       "status": "complete"
+    },
+    {
+      "title": "Ratio Ramp",
+      "slug": "ratio-ramp",
+      "date": "2026-12-03",
+      "blurb": "Colour ramps where contrast depends only on how many steps apart two colours are, in any hue: click a swatch to see every contrast, build a ramp from your brand hex and export CSS; checked against an independent Python oracle over 216 ramps, a brute-force vividness scan and 26 of 28 engine mutants.",
+      "url": "builds/ratio-ramp/",
+      "rating": 2.5,
+      "status": "complete"
     }
   ]
 }

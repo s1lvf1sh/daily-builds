@@ -46,6 +46,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-11-30 | Turing Skin | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 | 2026-12-01 | Three Shadows | 2.5 | 3.5 | 3.5 | 2~ | 1.5 | 1.5 | **2.4** | 4.0 | medium |
 | 2026-12-02 | Nonogram Forge | 2.5 | 3.5 | 3.5 | 2~ | 2 | 1.5 | **2.5** | 4.0 | medium |
+| 2026-12-03 | Ratio Ramp | 2 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.5** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -246,6 +247,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 13 Node tests pass. An independent Python oracle that enumerates every grid of 3×3, 4×4, 5×4 and 4×5 and groups them by clues agrees on 2845 puzzles (counts and the unique solution) and its brute-force line solver agrees on 3000 cases. 60 generated puzzles are unique and logic-solvable. 21 of 23 valid mutants caught (2 equivalent, one kill only by timeout). Headless Chromium with real input: 14 of 14 checks, and I read desktop and phone screenshots. Proof is 3.5, not 4: the oracle only reaches grids of 20 cells, so the 10×10 and 15×15 puzzles are checked against the engine's own source picture, only Chromium was tried and nobody has used it.
 **Scores:** Ambition 2.5 (DP line solver, counter, generator, repair, codec, UI), Craft 3.5, Proof 3.5, Delight 2~ (a goal on load, but judged only from screenshots), Use 2 (the uniqueness check helps puzzle makers, a small audience), Originality 1.5 (nonograms and editors exist; the in-page answer count and repair are the fresh part). Mean 2.5, shown as 2.5; cap 4.0.
 **Biggest gap:** no person has played it, so I do not know whether random blob puzzles are pleasant or whether anyone would draw and share their own.
+
+### Ratio Ramp: 2.5 (2026-12-03)
+**Verdict:** A correct, reusable-looking colour-ramp tool whose central claim (contrast fixed by step distance) is independently verified, but similar ideas exist and no person has tried it.
+**Evidence:** 16 Node tests and 21 checks in headless Chromium pass. An independent Python oracle recomputed the contrast of every pair in 216 ramps (all within 1% of design; minimum 3.35 at 4 steps, 4.55 at 5, 8.38 at 7), matched WCAG and OKLab reference values by a different route, and found the engine at least 97% as vivid as a stride-3 brute force of the 8-bit cube in 62 cases. 26 of 28 mutants caught, 2 equivalent. Proof is 3.5, not 4: WCAG 2 only, only Chromium, vividness sampled and nobody has used it.
+**Scores:** Ambition 2 (colour maths, gamut fitting, quantisation, UI), Craft 3.5, Proof 3.5, Delight 2~ (a click-to-compare first ten seconds, judged only from screenshots), Use 2.5 (designers could reuse the export; no person has said so), Originality 1.5 (OKLCH ramps and contrast-graded scales already exist). Mean 2.5, shown as 2.5; cap 4.0.
+**Biggest gap:** no designer has tried it, so I do not know whether white-to-black ramps with untinted ends and WCAG 2 only are what they want.
 
 ## Re-ratings after outside verdicts
 
