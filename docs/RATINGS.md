@@ -47,6 +47,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-01 | Three Shadows | 2.5 | 3.5 | 3.5 | 2~ | 1.5 | 1.5 | **2.4** | 4.0 | medium |
 | 2026-12-02 | Nonogram Forge | 2.5 | 3.5 | 3.5 | 2~ | 2 | 1.5 | **2.5** | 4.0 | medium |
 | 2026-12-03 | Ratio Ramp | 2 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.5** | 4.0 | medium |
+| 2026-12-04 | Rhythm Rings | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.6** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -253,6 +254,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 16 Node tests and 21 checks in headless Chromium pass. An independent Python oracle recomputed the contrast of every pair in 216 ramps (all within 1% of design; minimum 3.35 at 4 steps, 4.55 at 5, 8.38 at 7), matched WCAG and OKLab reference values by a different route, and found the engine at least 97% as vivid as a stride-3 brute force of the 8-bit cube in 62 cases. 26 of 28 mutants caught, 2 equivalent. Proof is 3.5, not 4: WCAG 2 only, only Chromium, vividness sampled and nobody has used it.
 **Scores:** Ambition 2 (colour maths, gamut fitting, quantisation, UI), Craft 3.5, Proof 3.5, Delight 2~ (a click-to-compare first ten seconds, judged only from screenshots), Use 2.5 (designers could reuse the export; no person has said so), Originality 1.5 (OKLCH ramps and contrast-graded scales already exist). Mean 2.5, shown as 2.5; cap 4.0.
 **Biggest gap:** no designer has tried it, so I do not know whether white-to-black ramps with untinted ends and WCAG 2 only are what they want.
+
+### Rhythm Rings: 2.6 (2026-12-04)
+**Verdict:** A correct, playable Euclidean-rhythm tool whose patterns and exports are independently verified, but the idea is well known and nobody has listened to it.
+**Evidence:** 16 Node tests pass. A Python oracle confirmed all 152 Euclidean rhythms up to 16 steps against a brute-force maximally even search, parsed 40 generated MIDI files byte by byte against exact-fraction timings, and found WAV onsets within 1 ms. 23 checks in headless Chromium pass, including a downloaded MIDI byte-identical to the engine's, and I read desktop and phone screenshots. 19 of 21 mutants caught (survivors: note-off ordering, WAV scale). Proof is 3.5, not 4: audio was never heard, only Chromium was tried, and nobody has used it.
+**Scores:** Ambition 2.5 (Bjorklund, two timing models, MIDI and WAV writers, synth, share codec, UI), Craft 3.5, Proof 3.5, Delight 2~ (sound on first click, judged only from screenshots and numbers), Use 2.5 (producers could take the MIDI; no person has said so), Originality 1.5 (Euclidean sequencers are common; the ring view with polymeter drift is the familiar combination). Mean 2.6 (2.58), shown as 2.6; cap 4.0.
+**Biggest gap:** no person has listened to it, so I do not know whether the synthesised sounds are pleasant or the exports are useful in real music software.
 
 ## Re-ratings after outside verdicts
 

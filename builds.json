@@ -301,6 +301,15 @@
       "url": "builds/ratio-ramp/",
       "rating": 2.5,
       "status": "complete"
+    },
+    {
+      "title": "Rhythm Rings",
+      "slug": "rhythm-rings",
+      "date": "2026-12-04",
+      "blurb": "Concentric Euclidean rhythms you can play, edit and stack in same-bar or same-pulse mode, with MIDI and WAV export; checked against a brute-force maximally-even oracle, a byte-level MIDI parser, WAV onset detection and 19 of 21 engine mutants.",
+      "url": "builds/rhythm-rings/",
+      "rating": 2.6,
+      "status": "complete"
     }
   ]
 }

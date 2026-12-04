@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rhythm Rings</title>
+<meta name="description" content="Concentric Euclidean rhythms: press play, click steps, stack rings of different lengths, export MIDI or WAV.">
+<style>
+:root{--bg:#14110f;--panel:#1e1a17;--ink:#f1e9df;--mute:#a79b8d;--line:#39322c;--accent:#ffb454;
+--c0:#ff7a59;--c1:#ffd166;--c2:#7bd88f;--c3:#5ec8e5;--c4:#a99bff;--c5:#ff8fcf}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f6f0e8;--panel:#fffaf3;--ink:#211b16;--mute:#6f6458;--line:#dccfbf;--accent:#b8620a;
+--c0:#d9441f;--c1:#b78400;--c2:#2c8a46;--c3:#1b7f9c;--c4:#5b49d6;--c5:#c23a8c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px 16px 0;max-width:1100px;margin:auto}
+h1{margin:0;font-size:1.5rem;letter-spacing:.02em}
+header p{margin:.2rem 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1100px;margin:auto;padding:16px}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;position:relative}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,svg [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#play{background:var(--accent);color:#1b1208;border-color:var(--accent);font-weight:700;min-width:96px;padding:9px 16px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#1b1208;border-color:var(--accent)}
+.ring{border:1px solid var(--line);border-left:6px solid var(--rc);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:var(--panel)}
+.ring .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ring label{display:flex;gap:4px;align-items:center;color:var(--mute);font-size:.85rem}
+.ring input[type=number]{width:4.2rem}
+.ring .pat{font:600 .95rem ui-monospace,monospace;letter-spacing:.08em;margin-top:6px;overflow-wrap:anywhere}
+.ring .meta{color:var(--mute);font-size:.85rem}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 8px;font-size:.78rem;color:var(--mute)}
+.tag.name{color:var(--ink);border-color:var(--rc)}
+small,.note{color:var(--mute)}
+.note{margin:8px 0 0;font-size:.85rem}
+#msg{min-height:1.3em;color:var(--accent)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rhythm Rings</h1>
+  <p>Each ring spreads its hits as evenly as it can. Press play, click steps to edit, add rings of other lengths.</p>
+</header>
+<main>
+  <section class="stage" aria-label="Rhythm rings">
+    <svg id="svg" viewBox="0 0 400 400" role="img" aria-label="Concentric rings of steps; filled dots are hits"></svg>
+  </section>
+  <section>
+    <div class="bar">
+      <button id="play" aria-pressed="false">▶ Play</button>
+      <label>Tempo <input id="bpm" type="number" min="40" max="240" step="1" style="width:4.6rem"> bpm</label>
+      <span class="seg" role="group" aria-label="Timing mode">
+        <button id="m-bar" aria-pressed="true" title="Every ring fits one bar: 3 against 4 against 5">Same bar</button>
+        <button id="m-pulse" aria-pressed="false" title="Every ring steps at the same speed: rings drift in and out of phase">Same pulse</button>
+      </span>
+    </div>
+    <div id="rings"></div>
+    <div class="bar">
+      <button id="add">+ Ring</button>
+      <select id="preset" aria-label="Load a preset"><option value="">Presets…</option></select>
+      <button id="rand">Surprise me</button>
+    </div>
+    <div class="bar">
+      <button id="midi">Download MIDI</button>
+      <button id="wav">Download WAV</button>
+      <button id="copy">Copy link</button>
+    </div>
+    <div id="info" class="note"></div>
+    <div id="msg" role="status" aria-live="polite"></div>
+    <p class="note">Space plays and stops. Click a dot to flip that step (the ring becomes “edited”). Everything stays in your browser; the link holds your rhythm.</p>
+  </section>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
