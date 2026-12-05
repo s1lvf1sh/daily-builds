@@ -48,6 +48,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-02 | Nonogram Forge | 2.5 | 3.5 | 3.5 | 2~ | 2 | 1.5 | **2.5** | 4.0 | medium |
 | 2026-12-03 | Ratio Ramp | 2 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.5** | 4.0 | medium |
 | 2026-12-04 | Rhythm Rings | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.6** | 4.0 | medium |
+| 2026-12-05 | Projection Fit | 3 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.8** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -254,6 +255,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 16 Node tests and 21 checks in headless Chromium pass. An independent Python oracle recomputed the contrast of every pair in 216 ramps (all within 1% of design; minimum 3.35 at 4 steps, 4.55 at 5, 8.38 at 7), matched WCAG and OKLab reference values by a different route, and found the engine at least 97% as vivid as a stride-3 brute force of the 8-bit cube in 62 cases. 26 of 28 mutants caught, 2 equivalent. Proof is 3.5, not 4: WCAG 2 only, only Chromium, vividness sampled and nobody has used it.
 **Scores:** Ambition 2 (colour maths, gamut fitting, quantisation, UI), Craft 3.5, Proof 3.5, Delight 2~ (a click-to-compare first ten seconds, judged only from screenshots), Use 2.5 (designers could reuse the export; no person has said so), Originality 1.5 (OKLCH ramps and contrast-graded scales already exist). Mean 2.5, shown as 2.5; cap 4.0.
 **Biggest gap:** no designer has tried it, so I do not know whether white-to-black ramps with untinted ends and WCAG 2 only are what they want.
+
+### Projection Fit: 2.8 (2026-12-05)
+**Verdict:** A correct and well-checked chooser that ranks 16 map projections for any box on the globe, but the idea exists elsewhere, the coastlines are crude and nobody has used it.
+**Evidence:** 14 Node tests pass. A Python oracle that measures distortion by a different method (great-circle steps) agreed on all 864 region and projection scores for 54 regions, on the ranking order and on which projections are unavailable, confirmed the conformal and equal-area claims of ten projections, and matched three published shape ratios. 24 checks in headless Chromium pass and I read desktop, phone and world screenshots. 26 of 26 mutants caught. Proof is 3.5, not 4: the formulas come from my memory and are checked only through properties and three ratios, only Chromium was tried, and nobody has used it.
+**Scores:** Ambition 3 (16 projections, numerical distortion, scale-free scoring, seams and availability, canvas map), Craft 3.5, Proof 3.5, Delight 2~ (judged only from screenshots; the coastlines are rough), Use 2.5 (a defined audience of mapmakers and learners, but wizards exist and no person has said so), Originality 2 (a known idea with a fresh table and circles). Mean 2.75, shown as 2.8; cap 4.0.
+**Biggest gap:** no person who makes maps has tried it, so I do not know whether the Balanced ranking and the one-sixth standard parallels agree with what they would choose.
 
 ### Rhythm Rings: 2.6 (2026-12-04)
 **Verdict:** A correct, playable Euclidean-rhythm tool whose patterns and exports are independently verified, but the idea is well known and nobody has listened to it.

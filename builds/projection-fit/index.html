@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projection Fit</title>
+<meta name="description" content="Pick a region of the world and see which map projection distorts it least, measured by shape, area and distance.">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#1d2127;--mute:#5f6670;--line:#d9d3c5;--accent:#b4400f;--land:#e7dfcb;--tis:#1f6f8b}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--panel:#1a2026;--ink:#e9edf0;--mute:#9aa4ae;--line:#2c353d;--accent:#ff9a5c;--land:#2a3640;--tis:#5ec8e5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1120px;margin:auto;padding:0 16px}
+header{padding-top:18px}
+h1{margin:0;font-size:1.55rem}
+header p{margin:.25rem 0 0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;padding-top:14px;padding-bottom:28px}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+select,input,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.box{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.box label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mute)}
+.box input{width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.hint{color:var(--mute);font-size:.85rem;margin:6px 0 0}
+#err{color:#c0282d;min-height:1.2em;margin:4px 0 0;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:.75rem;border-bottom:1px solid var(--line);padding:4px 6px}
+td{padding:5px 6px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+tbody tr.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:600}
+.barcell{width:22%}
+.bar{display:block;height:8px;border-radius:4px;background:var(--accent);opacity:.75}
+canvas{width:100%;display:block;border-radius:8px;border:1px solid var(--line)}
+.opts{display:flex;gap:16px;margin:8px 0 0;font-size:.88rem}
+#verdict{margin:10px 0 0}
+details{margin-top:10px;color:var(--mute);font-size:.88rem}
+.tablewrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Projection Fit</h1>
+  <p>Every flat map lies somewhere. Draw a box around the part of the world you care about and see which projection lies least there, for shapes, for areas, or for distances.</p>
+</header>
+<main>
+  <section class="card" aria-label="Region and ranking">
+    <h2>1 · Your region</h2>
+    <label for="preset" class="hint" style="margin:0">Start from a place, or type a box:</label>
+    <select id="preset" aria-label="Preset region"></select>
+    <div class="box">
+      <label>West °<input id="w" type="number" step="any" inputmode="decimal"></label>
+      <label>South °<input id="s" type="number" step="any" inputmode="decimal"></label>
+      <label>East °<input id="e" type="number" step="any" inputmode="decimal"></label>
+      <label>North °<input id="n" type="number" step="any" inputmode="decimal"></label>
+    </div>
+    <p id="err" role="alert"></p>
+    <h2>2 · What matters most</h2>
+    <div class="seg" id="crit">
+      <button data-c="shape" aria-pressed="false" title="Keep local angles and shapes true">Shape</button>
+      <button data-c="area" aria-pressed="false" title="Keep areas comparable">Area</button>
+      <button data-c="distance" aria-pressed="false" title="Keep lengths the same in every direction">Distance</button>
+      <button data-c="balanced" aria-pressed="true" title="All three together">Balanced</button>
+    </div>
+    <h2 style="margin-top:14px">3 · Ranking (click a row to see it)</h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>#</th><th>Projection</th><th class="num" title="Largest angle by which a local right angle is bent">Max angle bend</th><th class="num" title="Largest area / smallest area, for equal true areas">Area spread</th><th class="num" title="Most stretched direction / least stretched direction">Length spread</th><th>Score</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    </div>
+    <p class="hint" id="na"></p>
+  </section>
+  <section class="card" aria-label="Map">
+    <h2>The map, with distortion circles</h2>
+    <canvas id="map" role="img" aria-label="Map"></canvas>
+    <div class="opts">
+      <label><input type="checkbox" id="tissot"> Distortion circles</label>
+      <label><input type="checkbox" id="land"> Rough coastlines</label>
+    </div>
+    <p id="verdict"></p>
+    <details>
+      <summary>How to read this</summary>
+      <p>The blue shapes are small true circles on the globe, pushed through the projection. Where they stay round, shapes are right; where they stay the same size, areas are right; where they become tall or wide ovals, lengths and angles are bent. The orange box is your region. Coastlines are hand-typed and very coarse: they only help you find your place.</p>
+      <p>Scores are measured from the projection itself over a 13×13 grid in your box (weighted by true area), after removing each projection's arbitrary overall scale. Conic projections put their two standard parallels one sixth of the way in from the box edges, and everything is centred on the middle of the box. The sphere is treated as perfectly round, so these are not survey-grade numbers.</p>
+    </details>
+  </section>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -310,6 +310,15 @@
       "url": "builds/rhythm-rings/",
       "rating": 2.6,
       "status": "complete"
+    },
+    {
+      "title": "Projection Fit",
+      "slug": "projection-fit",
+      "date": "2026-12-05",
+      "blurb": "Draw a box on the globe and see which of 16 map projections distorts it least, by shape, area or distance, with distortion circles on the map; checked against an independent Python oracle that measures distortion by a different method (864 scores), textbook properties and 26 of 26 engine mutants.",
+      "url": "builds/projection-fit/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

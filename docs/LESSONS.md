@@ -201,3 +201,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - `node --test test/` also tries the browser script; name the test file. Audio can only be checked as numbers headlessly: say so.
 - Domain done: Euclidean rhythm / polymeter sequencer. Score 2.6, Delight 2~. Next: still ask a person; consider a different domain (text, data, maps).
 
+
+
+## 2026-12-05 (Projection Fit)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy, no pyproj). Measuring the same quantity by a different method (tiny steps on the sphere, not derivatives of the map) made a cheap independent oracle; textbook properties (conformal, equal-area) and published width/height ratios are free extra checks.
+- A sweep over directions is not exact; for any smooth map the squared stretch is A + B cos 2a + C sin 2a, so three directions fix it and a fourth checks it. 13 oracle mismatches were all the oracle's own error: when one kind of score disagrees, suspect the oracle's numerics first. Seams (180 degrees), poles and far sides are where two implementations part ways.
+- A scripted text replace that matched nothing broke the page silently (a `ReferenceError` showed only as a timeout). Run the page after every scripted edit. Round scores before comparing, or floating-point noise decides ties.
+- Domain done: map projections / cartography. Score 2.8, Delight 2~. Next: still ask a person; consider text or data tools, or vendoring a small public-domain dataset.
