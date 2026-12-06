@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 6 Dec 2026 | [Fixture Foundry](builds/fixture-foundry/) | Type your teams and get a round-robin fixture list with the fewest home/away streaks, or a seeded knockout bracket, with CSV, print and share link; checked against an independent Python oracle, brute-force minimum breaks and 18 of 18 engine mutants | 2.7 |
 | 5 Dec 2026 | [Projection Fit](builds/projection-fit/) | Draw a box on the globe and see which of 16 map projections distorts it least by shape, area or distance, with distortion circles; checked against an independent Python oracle that measures distortion a different way, textbook properties and 26 of 26 engine mutants | 2.8 |
 | 4 Dec 2026 | [Rhythm Rings](builds/rhythm-rings/) | Concentric Euclidean rhythms to play, edit and stack in same-bar or same-pulse mode, with MIDI and WAV export; checked against a brute-force oracle, a byte-level MIDI parser, WAV onset detection and 19 of 21 engine mutants | 2.6 |
 | 3 Dec 2026 | [Ratio Ramp](builds/ratio-ramp/) | Colour ramps where contrast depends only on how many steps apart two colours are, in any hue: click a swatch to see every contrast, build a ramp from your brand hex and export CSS; checked against an independent Python oracle over 216 ramps, a brute-force vividness scan and 26 of 28 engine mutants | 2.5 |

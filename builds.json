@@ -319,6 +319,15 @@
       "url": "builds/projection-fit/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Fixture Foundry",
+      "slug": "fixture-foundry",
+      "date": "2026-12-06",
+      "blurb": "Type your teams and get a round-robin fixture list with the fewest home/away streaks, or a seeded knockout bracket; CSV, print and share link; checked against an independent Python oracle, brute-force minimum breaks and 18 of 18 engine mutants.",
+      "url": "builds/fixture-foundry/",
+      "rating": 2.7,
+      "status": "complete"
     }
   ]
 }

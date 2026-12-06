@@ -208,3 +208,9 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - A sweep over directions is not exact; for any smooth map the squared stretch is A + B cos 2a + C sin 2a, so three directions fix it and a fourth checks it. 13 oracle mismatches were all the oracle's own error: when one kind of score disagrees, suspect the oracle's numerics first. Seams (180 degrees), poles and far sides are where two implementations part ways.
 - A scripted text replace that matched nothing broke the page silently (a `ReferenceError` showed only as a timeout). Run the page after every scripted edit. Round scores before comparing, or floating-point noise decides ties.
 - Domain done: map projections / cartography. Score 2.8, Delight 2~. Next: still ask a person; consider text or data tools, or vendoring a small public-domain dataset.
+
+
+## 2026-12-06 (Fixture Foundry)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). When a known optimum exists, probe a small family of candidate rules against it before building the interface; my obvious home/away rule was 6 times worse than the best. A brute force over every orientation of a fixed pairing (2^15) is a cheap optimality oracle.
+- Three mutants survived the first run (rest runs, CSV guard characters, shuffle bias); say so honestly when tests are added afterwards. A browser check that changes only the hash of an open page does not reload it; use a fresh page. Screenshot every mode: the bracket lacked its Final column.
+- Domain done: tournament scheduling / brackets. Score 2.7, Delight 2~. Next: still ask a person; consider text or data tools.

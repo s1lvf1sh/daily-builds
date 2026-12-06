@@ -49,6 +49,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-03 | Ratio Ramp | 2 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.5** | 4.0 | medium |
 | 2026-12-04 | Rhythm Rings | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 1.5 | **2.6** | 4.0 | medium |
 | 2026-12-05 | Projection Fit | 3 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.8** | 4.0 | medium |
+| 2026-12-06 | Fixture Foundry | 2.5 | 3.5 | 3.5 | 2~ | 3 | 1.5 | **2.7** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -261,6 +262,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 14 Node tests pass. A Python oracle that measures distortion by a different method (great-circle steps) agreed on all 864 region and projection scores for 54 regions, on the ranking order and on which projections are unavailable, confirmed the conformal and equal-area claims of ten projections, and matched three published shape ratios. 24 checks in headless Chromium pass and I read desktop, phone and world screenshots. 26 of 26 mutants caught. Proof is 3.5, not 4: the formulas come from my memory and are checked only through properties and three ratios, only Chromium was tried, and nobody has used it.
 **Scores:** Ambition 3 (16 projections, numerical distortion, scale-free scoring, seams and availability, canvas map), Craft 3.5, Proof 3.5, Delight 2~ (judged only from screenshots; the coastlines are rough), Use 2.5 (a defined audience of mapmakers and learners, but wizards exist and no person has said so), Originality 2 (a known idea with a fresh table and circles). Mean 2.75, shown as 2.8; cap 4.0.
 **Biggest gap:** no person who makes maps has tried it, so I do not know whether the Balanced ranking and the one-sixth standard parallels agree with what they would choose.
+
+### Fixture Foundry: 2.7 (2026-12-06)
+**Verdict:** A correct, tidy fixture and bracket maker for a common need, with the home/away streaks provably minimal, but the idea is everywhere and no organiser has tried it.
+**Evidence:** 17 Node tests pass. A Python oracle with its own code rechecked 62 schedules and 63 brackets (validity, breaks recomputed from the games, seeding properties) and brute-forced the minimum breaks for 3 to 6 teams, and over every schedule for 4. 20 checks in headless Chromium pass, including a CSV byte-identical to the engine and no overflow at 375 px; I read league, bracket and phone screenshots. 18 of 18 mutants caught, three only after I added tests for survivors. Proof is 3.5, not 4: minimality for larger even n rests on my memory of the literature, only Chromium was tried, and nobody has used it.
+**Scores:** Ambition 2.5 (circle method, venue pattern, seeding, CSV, share codec, two modes), Craft 3.5, Proof 3.5, Delight 2~ (a form and a table, judged from screenshots), Use 3 (a defined audience of league organisers, but no court or time constraints and no person has said so), Originality 1.5 (a standard tool). Mean 2.67, shown as 2.7; cap 4.0.
+**Biggest gap:** no person who runs a league has tried it, so I do not know whether the missing constraints (courts, times, forbidden rounds) make it unusable for them.
 
 ### Rhythm Rings: 2.6 (2026-12-04)
 **Verdict:** A correct, playable Euclidean-rhythm tool whose patterns and exports are independently verified, but the idea is well known and nobody has listened to it.

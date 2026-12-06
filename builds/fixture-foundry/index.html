@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture Foundry</title>
+<meta name="description" content="Type your teams, get a fair round-robin fixture list with the fewest home/away streaks, or a seeded knockout bracket. Export CSV, print, share a link.">
+<style>
+:root{--bg:#111a17;--panel:#18241f;--ink:#eaf2ec;--mute:#93a79b;--line:#2d423a;--accent:#7ee0a5;--home:#7ee0a5;--away:#f2c36b;--brk:#ff7b72}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f7f4;--panel:#fff;--ink:#12201a;--mute:#566b5f;--line:#cfdcd3;--accent:#12794a;--home:#12794a;--away:#9a6400;--brk:#c4281c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:16px}
+header{padding-bottom:0}
+h1{margin:0;font-size:1.5rem}header p{margin:.2rem 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{width:100%;height:210px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#08140e;border-color:var(--accent);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{color:var(--mute)}
+.stat{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);margin:0 0 10px}
+.stat b{color:var(--ink)}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.round{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.round h3{margin:0 0 4px;font-size:.85rem;color:var(--mute);font-weight:600}
+.round div.g{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px dotted var(--line)}
+.round .h{font-weight:600}.round .bye{color:var(--mute);font-style:italic}
+.teams{border-collapse:collapse;width:100%}
+.teams td,.teams th{padding:3px 6px;text-align:left;border-top:1px solid var(--line);font-size:.9rem}
+.venue{font-family:ui-monospace,monospace;letter-spacing:.12em;word-break:break-all}
+.venue span.H{color:var(--home)}.venue span.A{color:var(--away)}.venue span.x{color:var(--mute)}
+.venue span.b{background:color-mix(in srgb,var(--brk) 30%,transparent);border-radius:3px;text-decoration:underline wavy var(--brk)}
+.bracket{display:flex;gap:18px;overflow-x:auto;padding-bottom:8px}
+.col{display:flex;flex-direction:column;min-width:150px}.ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.col h3{margin:0;font-size:.8rem;color:var(--mute);font-weight:600}
+.m{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.m div{padding:3px 8px;min-height:1.7em}.m div+div{border-top:1px solid var(--line)}
+.m .bye{color:var(--mute);font-style:italic}
+.note{color:var(--mute);font-size:.85rem;margin:10px 0 0}
+@media print{header p,aside,.noprint{display:none}main{display:block}body{background:#fff;color:#000}.card{border:0}.round,.m{border-color:#999}}
+</style>
+</head>
+<body>
+<header><h1>Fixture Foundry</h1><p>Type your teams. Get a fair fixture list, or a seeded bracket.</p></header>
+<main>
+<aside class="card">
+  <div class="row seg" role="group" aria-label="Format"><button id="m-rr" aria-pressed="true">League (everyone plays everyone)</button><button id="m-ko" aria-pressed="false">Knockout bracket</button></div>
+  <label for="names">One team per line (2 to 32; in a bracket, order = seeding)</label>
+  <textarea id="names" spellcheck="false"></textarea>
+  <div class="row"><button id="shuffle">Shuffle order</button><button id="more">+ team</button><button id="fewer">− team</button></div>
+  <div class="row" id="dbl-row"><label><input type="checkbox" id="dbl"> Home and away (each pair plays twice)</label></div>
+  <div class="row noprint"><button id="csv">Download CSV</button><button id="print">Print</button><button id="link">Copy link</button></div>
+  <p class="note" id="msg" role="status"></p>
+</aside>
+<section class="card" id="out" aria-live="polite"></section>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
