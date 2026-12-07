@@ -328,6 +328,15 @@
       "url": "builds/fixture-foundry/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Curie Dish",
+      "slug": "curie-dish",
+      "date": "2026-12-07",
+      "blurb": "A dish of tiny magnets to paint, heat and cool: order appears below the critical temperature, a trace plots the dish against Onsager's exact curve, and a field loop shows hysteresis; checked against an independent Python oracle, exact enumeration and 27 of 28 engine mutants.",
+      "url": "builds/curie-dish/",
+      "rating": 2.5,
+      "status": "complete"
     }
   ]
 }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curie Dish</title>
+<meta name="description" content="A dish of tiny magnets you can paint, heat and cool: watch order appear below the critical temperature, compared live with Onsager's exact answer.">
+<style>
+:root{--bg:#f6f2ea;--panel:#fffdf8;--ink:#1d1a16;--mute:#6b645a;--line:#ded6c6;--up:#e9a93c;--down:#1f3558;--acc:#b5451b;--ok:#2d6a4f}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1e1b16;--ink:#f1ebe0;--mute:#a39b8c;--line:#3a352c;--up:#f0b24a;--down:#6f93cf;--acc:#f08a5d;--ok:#74c69d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2rem 0}
+p.lead{margin:.2rem 0 1rem;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+#dish{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;border-radius:6px;cursor:crosshair;touch-action:none;background:var(--down)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+label{font-size:.85rem;color:var(--mute)}
+button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc)} button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=range]{width:100%}
+.read{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-variant-numeric:tabular-nums;font-size:.92rem}
+.read b{text-align:right} .exact{color:var(--mute)}
+#plot{width:100%;aspect-ratio:4/3;display:block}
+.note{font-size:.82rem;color:var(--mute);margin:.4rem 0 0}
+.tabs button{padding:3px 9px;font-size:.85rem}
+.swatch{display:inline-block;width:.8em;height:.8em;border-radius:2px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main>
+<h1>Curie Dish</h1>
+<p class="lead">A grid of tiny magnets, each pointing up (<span class="swatch" style="background:var(--up)"></span>) or down (<span class="swatch" style="background:var(--down)"></span>). Each likes to agree with its four neighbours; heat makes it flip at random. Cool it past 2.27 and order appears from nothing.</p>
+<div class="wrap">
+<section class="card">
+  <canvas id="dish" width="64" height="64" aria-label="The grid of magnets. Drag to paint."></canvas>
+  <div class="row">
+    <button id="run" class="on">Pause</button>
+    <button data-p="hot">Hot mess</button><button data-p="up">All up</button><button data-p="stripes">Stripes</button><button data-p="checker">Checker</button><button data-p="disc">Disc</button>
+  </div>
+  <div class="row"><label>Brush</label>
+    <span class="tabs"><button id="b-up" class="on">Up</button> <button id="b-down">Down</button> <button id="b-heat">Heat</button></span>
+    <label for="size">Grid</label>
+    <select id="size"><option>4</option><option>32</option><option selected>64</option><option>128</option></select>
+  </div>
+  <p class="note">Drag on the grid to paint. Try cooling a hot mess below 2.2: it can freeze into stripes, as real magnets freeze into domains.</p>
+</section>
+<section>
+  <div class="card">
+    <div class="row"><label for="T" style="min-width:7em">Temperature <b id="Tv"></b></label><input id="T" type="range" min="0.2" max="4.5" step="0.01" value="3"></div>
+    <div class="row"><label for="H" style="min-width:7em">Field <b id="Hv"></b></label><input id="H" type="range" min="-2" max="2" step="0.01" value="0"></div>
+    <div class="row"><label for="spd" style="min-width:7em">Speed</label><input id="spd" type="range" min="1" max="20" step="1" value="2"></div>
+    <div class="read">
+      <span>Magnetisation m</span><b id="m"></b>
+      <span>Energy per magnet</span><b id="e"></b>
+      <span class="exact" id="xl">Exact, infinite grid</span><b class="exact" id="x"></b>
+    </div>
+    <p class="note" id="msg"></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row tabs"><button id="t-T" class="on">|m| against temperature</button><button id="t-H">m against field</button></div>
+    <canvas id="plot" width="640" height="480"></canvas>
+    <div class="row"><button id="trace">Trace it</button><button id="clear">Clear</button></div>
+    <p class="note" id="pnote"></p>
+  </div>
+</section>
+</div>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

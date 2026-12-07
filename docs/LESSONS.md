@@ -214,3 +214,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). When a known optimum exists, probe a small family of candidate rules against it before building the interface; my obvious home/away rule was 6 times worse than the best. A brute force over every orientation of a fixed pairing (2^15) is a cheap optimality oracle.
 - Three mutants survived the first run (rest runs, CSV guard characters, shuffle bias); say so honestly when tests are added afterwards. A browser check that changes only the hash of an open page does not reload it; use a fresh page. Screenshot every mode: the bracket lacked its Final column.
 - Domain done: tournament scheduling / brackets. Score 2.7, Delight 2~. Next: still ask a person; consider text or data tools.
+
+
+## 2026-12-07 (Curie Dish)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Replaying a seeded simulation bit for bit in Python (re-implement the PRNG with masked 32-bit maths) worked first time over 72 runs: when the engine is a seeded loop, write the oracle as a second implementation and compare exact end states, plus exact enumeration of tiny cases to anchor the statistics.
+- My remembered numbers were wrong twice (an energy value and a disc's magnetisation); derive expected values from a formula or the oracle, never memory. A fresh random start quenched to low temperature freezes into stripes, so tests that want the ordered phase must start ordered.
+- A tool call with a wrong name (`bash`) failed silently for a whole file-writing step: check that files exist after a long heredoc call. After clicking a preset, the readouts lag one animation frame; wait before reading them.
+- Domain done: statistical physics / Ising model. Score 2.5, Delight 2.5~. Next: still ask a person; consider a tool for working people (text, data) or something that grows over days.
