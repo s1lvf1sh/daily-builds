@@ -337,6 +337,15 @@
       "url": "builds/curie-dish/",
       "rating": 2.5,
       "status": "complete"
+    },
+    {
+      "title": "Error Budget",
+      "slug": "error-budget",
+      "date": "2026-12-08",
+      "blurb": "Type your measurements with their uncertainties and a formula: get the answer with a correctly rounded ±, a ranking of which measurement to improve first, and a simulation that warns when the simple rule fails; checked against an independent Python oracle (complex-step derivatives, Decimal rounding, its own Monte Carlo) and 34 of 34 engine mutants.",
+      "url": "builds/error-budget/",
+      "rating": 2.7,
+      "status": "complete"
     }
   ]
 }

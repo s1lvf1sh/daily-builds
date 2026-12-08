@@ -51,6 +51,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-05 | Projection Fit | 3 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.8** | 4.0 | medium |
 | 2026-12-06 | Fixture Foundry | 2.5 | 3.5 | 3.5 | 2~ | 3 | 1.5 | **2.7** | 4.0 | medium |
 | 2026-12-07 | Curie Dish | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 1.5 | **2.5** | 4.0 | medium |
+| 2026-12-08 | Error Budget | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.7** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -269,6 +270,11 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 12 Node tests pass, including the Boltzmann distribution over all 512 states of a 3x3 grid and 4x4 Monte Carlo against exact enumeration. A Python oracle with its own code replayed 72 trajectories bit for bit, matched 24 exact small-grid averages, and recomputed Onsager's energy and magnetisation at 34 temperatures by a different integration. 24 checks in headless Chromium pass (every canvas pixel against its spin, a live trace within 0.05 of Onsager, hysteresis in the field loop, no overflow at 375 px) and I read desktop, trace, loop and phone screenshots. 27 of 28 mutants caught, the survivor equivalent, and one caught only after I added a test. Proof is 3.5, not 4: only Chromium, Onsager's formulas rest on my memory of them (checked by limits and the oracle's own different integration), and nobody has used it.
 **Scores:** Ambition 2.5 (Metropolis dynamics, exact enumeration, Onsager closed forms, painting, two live experiments), Craft 3.5, Proof 3.5, Delight 2.5~ (an open sandbox you can poke, which earlier outside verdicts favoured, but judged only from screenshots), Use 1.5 (a teaching toy for physics students; no work it does for anyone), Originality 1.5 (Ising demos are a classic; the live exact-curve overlay is the small twist). Mean 2.5; cap 4.0.
 **Biggest gap:** no person has played with it, so I do not know whether the first ten seconds (a frozen-looking dish at temperature 3 that needs a slider move) give anyone a reason to stay.
+
+### Error Budget: 2.7 (2026-12-08)
+**Verdict:** A small, honest tool for a real audience (students writing up measurements) whose numbers were checked a different way from how they were computed; it has never been seen by one of them.
+**Evidence:** An independent Python oracle (complex-step derivatives, `Decimal` rounding, its own 200,000-draw Monte Carlo) agreed on 305 of 305 comparable cases of 322 and on 1,510 rounding cases; it also caught a real rounding bug on its first run. 18 unit tests, 20 browser checks in Chromium, 34 of 34 mutants killed (two survived the first run and were fixed by adding tests). Proof stays at 3.5: the same author wrote engine, oracle and the rounding convention, and no published worked example was checked.
+**Biggest gap:** no student or lab worker has used it, so Use (2.5) and Delight (2~) are guesses; the page ignores correlated measurements.
 
 ### Fixture Foundry: 2.7 (2026-12-06)
 **Verdict:** A correct, tidy fixture and bracket maker for a common need, with the home/away streaks provably minimal, but the idea is everywhere and no organiser has tried it.

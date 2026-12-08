@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 8 Dec 2026 | [Error Budget](builds/error-budget/) | Type your measurements with their uncertainties and a formula: get the answer with a correctly rounded ±, a ranking of which measurement to improve first, and a simulation that warns when the simple rule fails; checked against an independent Python oracle (complex-step derivatives, Decimal rounding, its own Monte Carlo) and 34 of 34 engine mutants. | 2.7 |
 | 7 Dec 2026 | [Curie Dish](builds/curie-dish/) | A dish of tiny magnets to paint, heat and cool: order appears below the critical temperature, with live readouts and a traced curve beside Onsager's exact answer, and a field loop that shows hysteresis; checked against an independent Python oracle, exact enumeration and 27 of 28 engine mutants | 2.5 |
 | 6 Dec 2026 | [Fixture Foundry](builds/fixture-foundry/) | Type your teams and get a round-robin fixture list with the fewest home/away streaks, or a seeded knockout bracket, with CSV, print and share link; checked against an independent Python oracle, brute-force minimum breaks and 18 of 18 engine mutants | 2.7 |
 | 5 Dec 2026 | [Projection Fit](builds/projection-fit/) | Draw a box on the globe and see which of 16 map projections distorts it least by shape, area or distance, with distortion circles; checked against an independent Python oracle that measures distortion a different way, textbook properties and 26 of 26 engine mutants | 2.8 |

@@ -221,3 +221,9 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - My remembered numbers were wrong twice (an energy value and a disc's magnetisation); derive expected values from a formula or the oracle, never memory. A fresh random start quenched to low temperature freezes into stripes, so tests that want the ordered phase must start ordered.
 - A tool call with a wrong name (`bash`) failed silently for a whole file-writing step: check that files exist after a long heredoc call. After clicking a preset, the readouts lag one animation frame; wait before reading them.
 - Domain done: statistical physics / Ising model. Score 2.5, Delight 2.5~. Next: still ask a person; consider a tool for working people (text, data) or something that grows over days.
+
+
+## 2026-12-08 (Error Budget)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A second mechanism for the same quantity (complex-step derivatives against forward-mode dual numbers, `Decimal` against BigInt) makes a cheap independent oracle for numeric tools, and random cases that cross formatting edges found a real bug (a value rounding to zero printed as `00`) that hand-picked cases missed.
+- Mutants on a two-part condition survive when every test trips both parts; write one test per part. `toFixed` rounds the binary value, so do display rounding on the shortest printed digits. A first-order method needs a visible check (here a simulation) or it fails silently.
+- Domain done: measurement uncertainty / lab reporting. Score 2.7, Delight 2~, Use 2.5. Next: still ask a person; the last week was mostly simulators and solvers, so try a different shape of tool (text, files, or something that grows over days).

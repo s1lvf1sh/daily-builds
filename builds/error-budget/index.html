@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error Budget</title>
+<meta name="description" content="Type your measurements with their uncertainties and a formula: get the answer with a properly rounded ± and see which measurement to improve first.">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffefa;--ink:#1c1b19;--mute:#68635a;--line:#dcd6c8;--acc:#9a3b12;--bar:#c9702f;--bar2:#d9cdb8;--ok:#2d6a4f;--warn:#a36200;--bad:#a1262b;--code:#f0ebdf}
+@media (prefers-color-scheme:dark){:root{--bg:#141310;--panel:#1d1b17;--ink:#f0ebe0;--mute:#a59d8d;--line:#39352c;--acc:#f19a6b;--bar:#e08a45;--bar2:#463f31;--ok:#74c69d;--warn:#f0b24a;--bad:#f28b8f;--code:#26231d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2rem 0}
+.lead{margin:.2rem 0 1rem;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+@media (max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+label.h{display:block;font-size:.8rem;color:var(--mute);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+textarea,input[type=text]{width:100%;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+textarea{min-height:9.5em;resize:vertical}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;padding:5px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.chips button{font-size:.85rem;padding:3px 9px}
+.big{font-size:1.9rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25;word-break:break-word}
+.big small{font-size:.95rem;font-weight:400;color:var(--mute)}
+.msg{padding:8px 10px;border-radius:6px;border-left:4px solid var(--line);background:var(--code);margin:8px 0;font-size:.92rem}
+.msg.bad{border-color:var(--bad)} .msg.warn{border-color:var(--warn)} .msg.ok{border-color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mute);text-align:left;font-size:.78rem;padding:2px 6px 2px 0}
+td{padding:3px 6px 3px 0;vertical-align:middle}
+.bar{height:.8rem;background:var(--bar2);border-radius:3px;position:relative;min-width:80px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px}
+canvas{width:100%;height:auto;aspect-ratio:3/1;display:block}
+.note{font-size:.82rem;color:var(--mute);margin:.4rem 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+code{background:var(--code);padding:0 4px;border-radius:3px}
+details{font-size:.9rem;color:var(--mute)} summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Error Budget</h1>
+<p class="lead">Type what you measured, with its uncertainty, and the formula you use. You get the answer with a correctly rounded ±, and a ranking of which measurement is costing you the most.</p>
+<div class="wrap">
+<section>
+  <div class="card">
+    <label class="h" for="vars">Measurements (one per line)</label>
+    <textarea id="vars" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <label class="h" for="expr" style="margin-top:10px">Formula</label>
+    <input type="text" id="expr" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <div class="chips" id="examples" aria-label="Examples"></div>
+    <details style="margin-top:10px"><summary>What can I type?</summary>
+      <p><code>L = 0.500 ± 0.002</code> (or <code>+-</code>), <code>V = 5.02 ± 1%</code>, <code>m = 12.5(3)</code> (the 3 sits on the last digit: 12.5 ± 0.3), a number alone is exact, and <code>T = [1.41, 1.43, 1.42]</code> uses the mean and its standard error. Formulas use <code>+ - * / ^ ( )</code>, <code>pi</code>, <code>e</code> and <code>sin cos tan asin acos atan sinh cosh tanh exp ln log10 sqrt cbrt abs</code>. Write <code>*</code> for every multiplication. Start with <code>g =</code> to name the answer.</p>
+      <p>Measurements are treated as independent of each other. If two come from the same ruler or the same clock their errors are linked and these numbers are too optimistic or too pessimistic.</p>
+    </details>
+  </div>
+</section>
+<section>
+  <div class="card" id="out" aria-live="polite">
+    <div id="answer" class="big"></div>
+    <div id="msgs"></div>
+    <div class="row"><button id="copy" type="button">Copy result</button><label><input type="checkbox" id="two"> always 2 figures on the ±</label><button id="share" type="button">Copy link</button></div>
+  </div>
+  <div class="card" id="budgetCard">
+    <label class="h">Where the uncertainty comes from</label>
+    <table id="budget"><thead><tr><th>Input</th><th>Value</th><th>Effect on answer</th><th>Share</th></tr></thead><tbody></tbody></table>
+    <p class="note" id="halve"></p>
+  </div>
+  <div class="card" id="simCard">
+    <label class="h">Check: 20,000 simulated experiments</label>
+    <canvas id="hist" width="720" height="240" aria-label="Histogram of simulated answers with the predicted bell curve"></canvas>
+    <p class="note" id="simnote"></p>
+  </div>
+</section>
+</div>
+<p class="note">Method: first-order propagation, σ² = Σ (∂f/∂xᵢ · σᵢ)², with exact derivatives, and the ± rounded to one figure (two if it starts with 1). The simulation draws each measurement from a normal distribution and recomputes the formula.</p>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
