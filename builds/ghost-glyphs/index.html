@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Glyphs</title>
+<meta name="description" content="Paste text and see the characters you cannot see: zero-width spaces, hidden messages, lookalike letters, direction tricks.">
+<style>
+:root{--bg:#f3f1f7;--panel:#fffeff;--ink:#1d1a26;--mute:#645f73;--line:#d9d4e4;--acc:#5b3fc4;--code:#efecf6;
+--k3:#c62847;--k2:#b86a00;--k1:#2a6fa8;--k0:#6b7a52;--ok:#287a4f}
+@media (prefers-color-scheme:dark){:root{--bg:#14121b;--panel:#1d1a27;--ink:#efecf7;--mute:#a49eb6;--line:#38334a;--acc:#a994ff;--code:#262235;
+--k3:#ff7a93;--k2:#f2b24d;--k1:#7cb8ee;--k0:#aebb8a;--ok:#74c99b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2rem 0}
+.lead{margin:.2rem 0 1rem;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+h2{font-size:.8rem;color:var(--mute);margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+textarea{width:100%;min-height:130px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+button{font:inherit;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.headline{font-size:1.15rem;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.85rem;background:var(--code)}
+.chip b{font-variant-numeric:tabular-nums}
+.sev3{border-color:var(--k3);color:var(--k3)}.sev2{border-color:var(--k2);color:var(--k2)}.sev1{border-color:var(--k1);color:var(--k1)}.sev0{border-color:var(--k0);color:var(--k0)}
+#xray{font:15px/2 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);border-radius:6px;padding:8px;min-height:3em}
+.g{display:inline-block;font-size:.7rem;line-height:1.4;padding:0 4px;margin:0 1px;border-radius:4px;border:1px solid;vertical-align:middle;background:var(--panel);white-space:nowrap}
+.g.k-bidi,.g.k-tag{color:var(--k3);border-color:var(--k3)}
+.g.k-invisible,.g.k-control,.g.k-broken,.g.k-lookalike{color:var(--k2);border-color:var(--k2)}
+.g.k-space,.g.k-private{color:var(--k1);border-color:var(--k1)}
+.g.k-typographic,.g.k-fancy{color:var(--k0);border-color:var(--k0)}
+.g.look{font-size:inherit;padding:0 2px;background:color-mix(in srgb,var(--k2) 22%,transparent)}
+.g.look small{font-size:.65rem;margin-left:2px}
+.msg{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--code);border-left:4px solid var(--k3);padding:8px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}
+.opts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px}
+.opts label{font-size:.9rem;white-space:nowrap}
+.note{color:var(--mute);font-size:.85rem}
+.clean{color:var(--ok);font-weight:600}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ghost Glyphs</h1>
+<p class="lead">Paste any text and see what you cannot see: zero-width spaces, hidden messages, lookalike letters, direction tricks. It runs entirely in your browser; nothing is sent anywhere.</p>
+
+<div class="card">
+  <h2><label for="inp">Your text</label></h2>
+  <textarea id="inp" spellcheck="false" placeholder="Paste text here"></textarea>
+  <div class="row" id="samples"><span class="note">Try:</span></div>
+</div>
+
+<div class="card" aria-live="polite">
+  <p class="headline" id="headline"></p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="card" id="msgcard" hidden>
+  <h2>Hidden message found</h2>
+  <p class="note">These invisible characters mirror ASCII, so they spell something. Many programs and chatbots read them even though people cannot.</p>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card">
+  <h2>X-ray</h2>
+  <div id="xray" aria-label="Your text with unusual characters marked"></div>
+  <p class="note">Orange letters with a small letter are lookalikes (the small letter is what they imitate). Boxes mark characters you could not see or that behave differently from what they look like. Hover a box for its name.</p>
+</div>
+
+<div class="card">
+  <h2>Findings</h2>
+  <div class="tw"><table id="tbl"><thead><tr><th>Line:col</th><th>Code point</th><th>What</th><th>Kind</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="more"></p>
+</div>
+
+<div class="card">
+  <h2>Clean it</h2>
+  <div class="opts" id="opts"></div>
+  <textarea id="out" readonly aria-label="Cleaned text"></textarea>
+  <div class="row">
+    <button class="pri" id="copy">Copy cleaned text</button>
+    <button id="copyesc">Copy with every flagged character written out as &lt;U+XXXX&gt;</button>
+    <button id="reuse">Use cleaned text as input</button>
+    <span class="note" id="status" role="status"></span>
+  </div>
+</div>
+
+<p class="note">What it checks: invisible and format characters, direction controls (the "Trojan Source" trick), hidden Unicode tag characters, joiners and variation selectors where they do not belong, Cyrillic and Greek letters hiding inside Latin words, control characters, unusual spaces, private-use and broken characters. It does not know which language you meant to write: a Russian word is never flagged, and a word made entirely of lookalikes is not caught. Unicode data in this page is whatever your browser ships.</p>
+</main>
+<script src="src/engine.js"></script>
+<script src="src/samples.js"></script>
+<script>
+(function () {
+  'use strict';
+  var G = window.GhostGlyphs, S = window.GhostSamples;
+  var $ = function (id) { return document.getElementById(id); };
+  var inp = $('inp'), out = $('out'), opts = JSON.parse(JSON.stringify(G.DEFAULTS));
+  var MAXROWS = 300;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  var sb = $('samples');
+  Object.keys(S).forEach(function (k) {
+    var b = el('button', '', S[k].label);
+    b.type = 'button';
+    b.addEventListener('click', function () { inp.value = S[k].text; render(); });
+    sb.appendChild(b);
+  });
+
+  var ob = $('opts');
+  G.ORDER.forEach(function (k) {
+    var l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = !!opts[k]; c.dataset.kind = k;
+    c.addEventListener('change', function () { opts[k] = c.checked; render(); });
+    l.appendChild(c); l.appendChild(document.createTextNode(' ' + G.KINDS[k].label));
+    ob.appendChild(l);
+  });
+
+  function shortLabel(o) {
+    if (o.kind === 'space') return o.cp === 0xA0 ? 'NBSP' : o.hex;
+    return o.hex;
+  }
+
+  function render() {
+    var text = inp.value, a = G.analyze(text);
+    var h = $('headline');
+    if (!a.length) { h.textContent = 'Paste or type something to inspect it.'; }
+    else if (!a.findings.length) { h.textContent = ''; var s = el('span', 'clean', 'Clean: '); h.appendChild(s); h.appendChild(document.createTextNode(a.length + ' characters, nothing unusual.')); }
+    else {
+      var hid = a.findings.filter(function (f) { return f.kind !== 'typographic' && f.kind !== 'fancy' && f.kind !== 'space' && f.kind !== 'lookalike'; }).length;
+      h.textContent = 'It looks like ' + a.visibleLength + ' character' + (a.visibleLength === 1 ? '' : 's') + ' but holds ' + a.length + ' code points; ' + a.findings.length + ' flagged' + (hid ? ', ' + hid + ' of them unseen.' : '.');
+    }
+    var chips = $('chips'); chips.textContent = '';
+    G.ORDER.forEach(function (k) {
+      if (!a.counts[k]) return;
+      var c = el('span', 'chip sev' + G.KINDS[k].sev); c.appendChild(document.createTextNode(G.KINDS[k].label + ': ')); c.appendChild(el('b', '', String(a.counts[k])));
+      chips.appendChild(c);
+    });
+    $('msgcard').hidden = !a.hidden;
+    $('msg').textContent = a.hidden;
+
+    var x = $('xray'); x.textContent = '';
+    var i = 0, ch = a.chars;
+    while (i < ch.length) {
+      var o = ch[i];
+      if (o.kind === null) { x.appendChild(document.createTextNode(o.ch)); i++; continue; }
+      if (o.kind === 'tag') {
+        var j = i; while (j < ch.length && ch[j].kind === 'tag') j++;
+        var t = el('span', 'g k-tag', '\u2063tags\u00D7' + (j - i)); t.textContent = 'hidden tags \u00D7' + (j - i);
+        t.title = (j - i) + ' tag characters' + (a.hidden ? ' spelling "' + a.hidden.slice(0, 60) + '"' : '');
+        x.appendChild(t); i = j; continue;
+      }
+      if (o.kind === 'lookalike') {
+        var lk = el('span', 'g look k-lookalike', o.ch); lk.title = o.hex + ' ' + o.name; lk.appendChild(el('small', '', o.rep)); x.appendChild(lk);
+      } else if (o.kind === 'typographic' || o.kind === 'fancy') {
+        var ty = el('span', 'g k-' + o.kind, o.ch); ty.title = o.hex + ' ' + (o.name || ''); ty.style.fontSize = 'inherit'; ty.style.padding = '0 2px'; x.appendChild(ty);
+      } else {
+        var g = el('span', 'g k-' + o.kind, shortLabel(o)); g.title = o.hex + ' ' + (o.name || ''); x.appendChild(g);
+        if (o.cp === 10 || o.cp === 0x2028 || o.cp === 0x2029) x.appendChild(document.createTextNode('\n'));
+      }
+      i++;
+    }
+
+    var tb = $('tbl').tBodies[0]; tb.textContent = '';
+    a.findings.filter(function (f) { return f.kind !== 'tag'; }).slice(0, MAXROWS).forEach(function (f) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', f.line + ':' + f.col)); tr.appendChild(el('td', '', f.hex));
+      tr.appendChild(el('td', '', f.name || '')); var kt = el('td'); kt.appendChild(el('span', 'chip sev' + G.KINDS[f.kind].sev, G.KINDS[f.kind].label)); tr.appendChild(kt);
+      tb.appendChild(tr);
+    });
+    var tags = a.counts.tag || 0, shown = a.findings.length - tags;
+    $('more').textContent = (shown > MAXROWS ? 'Showing the first ' + MAXROWS + ' of ' + shown + '. ' : '') + (tags ? tags + ' tag characters are summarised in the hidden message above.' : '');
+    $('tbl').hidden = !shown;
+
+    out.value = G.clean(text, opts);
+    $('status').textContent = '';
+  }
+
+  function copy(s, msg) {
+    var done = function () { $('status').textContent = msg; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, function () { out.select(); document.execCommand('copy'); done(); });
+    else { out.select(); document.execCommand('copy'); done(); }
+  }
+  $('copy').addEventListener('click', function () { copy(out.value, 'Copied.'); });
+  $('copyesc').addEventListener('click', function () { copy(G.escapeText(inp.value), 'Copied with markers.'); });
+  $('reuse').addEventListener('click', function () { inp.value = out.value; render(); $('status').textContent = 'Input replaced with the cleaned text.'; });
+  inp.addEventListener('input', render);
+  inp.value = S.login.text;
+  render();
+  window.__ghostReady = true;
+})();
+</script>
+</body>
+</html>

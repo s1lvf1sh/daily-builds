@@ -227,3 +227,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A second mechanism for the same quantity (complex-step derivatives against forward-mode dual numbers, `Decimal` against BigInt) makes a cheap independent oracle for numeric tools, and random cases that cross formatting edges found a real bug (a value rounding to zero printed as `00`) that hand-picked cases missed.
 - Mutants on a two-part condition survive when every test trips both parts; write one test per part. `toFixed` rounds the binary value, so do display rounding on the shortest printed digits. A first-order method needs a visible check (here a simulation) or it fails silently.
 - Domain done: measurement uncertainty / lab reporting. Score 2.7, Delight 2~, Use 2.5. Next: still ask a person; the last week was mostly simulators and solvers, so try a different shape of tool (text, files, or something that grows over days).
+
+
+## 2026-12-09 (Ghost Glyphs)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). For Unicode work, a Python oracle built on `unicodedata` names, categories and NFKC plus a sweep of every code point is cheap (about 15 s) and exhaustive; Node's Unicode was newer than Python's, so count unassigned-in-Python code points as skew instead of hiding them. Bidi marks have class L and R, so find direction controls by name.
+- Tool output turned my `\u` escapes into raw invisible characters in a test file once; grep new files for non-ASCII bytes (`grep -nP '[^\x00-\x7F]'`) and convert them to escapes. Four mutants survived the first run (all small details); add a test for each.
+- A pixel-overlap check in headless Chromium makes "looks alike" measurable; it removed one weak table entry.
+- Domain done: text hygiene / Unicode security. Score 2.7, Delight 2~. Next: still ask a person; a text or file tool again, or something that grows over days.

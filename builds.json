@@ -346,6 +346,15 @@
       "url": "builds/error-budget/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Ghost Glyphs",
+      "slug": "ghost-glyphs",
+      "date": "2026-12-09",
+      "blurb": "Paste any text and see the characters you cannot see: zero-width spaces, hidden tag-character messages, Cyrillic and Greek lookalikes in Latin words, direction tricks, with an x-ray view and one-click clean-up; checked against an independent Python oracle (every code point, 4,000 random texts) and 31 of 31 engine mutants.",
+      "url": "builds/ghost-glyphs/",
+      "rating": 2.7,
+      "status": "complete"
     }
   ]
 }
