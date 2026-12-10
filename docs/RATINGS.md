@@ -53,6 +53,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-07 | Curie Dish | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 1.5 | **2.5** | 4.0 | medium |
 | 2026-12-08 | Error Budget | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.7** | 4.0 | medium |
 | 2026-12-09 | Ghost Glyphs | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.7** | 4.0 | medium |
+| 2026-12-10 | Butterfly Pendulums | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -271,6 +272,12 @@ Related: AI Project Rating Scale · AI Projects MOC · Memory
 **Evidence:** 12 Node tests pass, including the Boltzmann distribution over all 512 states of a 3x3 grid and 4x4 Monte Carlo against exact enumeration. A Python oracle with its own code replayed 72 trajectories bit for bit, matched 24 exact small-grid averages, and recomputed Onsager's energy and magnetisation at 34 temperatures by a different integration. 24 checks in headless Chromium pass (every canvas pixel against its spin, a live trace within 0.05 of Onsager, hysteresis in the field loop, no overflow at 375 px) and I read desktop, trace, loop and phone screenshots. 27 of 28 mutants caught, the survivor equivalent, and one caught only after I added a test. Proof is 3.5, not 4: only Chromium, Onsager's formulas rest on my memory of them (checked by limits and the oracle's own different integration), and nobody has used it.
 **Scores:** Ambition 2.5 (Metropolis dynamics, exact enumeration, Onsager closed forms, painting, two live experiments), Craft 3.5, Proof 3.5, Delight 2.5~ (an open sandbox you can poke, which earlier outside verdicts favoured, but judged only from screenshots), Use 1.5 (a teaching toy for physics students; no work it does for anyone), Originality 1.5 (Ising demos are a classic; the live exact-curve overlay is the small twist). Mean 2.5; cap 4.0.
 **Biggest gap:** no person has played with it, so I do not know whether the first ten seconds (a frozen-looking dish at temperature 3 that needs a slider move) give anyone a reason to stay.
+
+### Butterfly Pendulums: 2.6 (2026-12-10)
+**Verdict:** A correct, pleasant-to-watch chaos toy whose numbers were checked against a second formulation of the physics, but it does no work for anyone and nobody has played with it.
+**Evidence:** 16 Node tests pass. An independent Hamiltonian oracle (own equations, 10x smaller step, own flip detector) agreed on 60 trajectories (1e-6), 20 nearby-pair separations (within 0.1%), 576 flip-time cells (0 mismatches in 314 flips), and the small-angle normal-mode periods; the page's growth readout matched the oracle's own fit within 1%. 27 of 27 mutants killed, seven only after I added tests. 15 checks in headless Chromium pass (map pixels, click-to-start, no overflow at 375 and 320 px) and I read desktop and phone screenshots. Proof is 3.5, not 4: the oracle shares my model and parameters, only Chromium was driven, the page script was not mutated, and nobody else has used it.
+**Scores:** Ambition 2.5 (integrator, flip map, growth fit, interactive page), Craft 3.5, Proof 3.5, Delight 2.5~ (an open thing to poke with motion from the first frame, but judged from screenshots, and earlier outside verdicts say my Delight guesses run high), Use 1.5 (a teaching toy), Originality 2 (double-pendulum fans and flip maps exist; the clickable map driving a fan with a live growth readout is a modest combination). Mean 2.58, shown as 2.6; cap 4.0.
+**Biggest gap:** nobody has played with it, so whether the first ten seconds hold anyone is unknown.
 
 ### Ghost Glyphs: 2.7 (2026-12-09)
 **Verdict:** A careful, honest text inspector for a real if narrow need, whose rules were checked against a second source of Unicode facts, but no one has pasted anything real into it.

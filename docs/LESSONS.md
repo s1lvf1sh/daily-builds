@@ -234,3 +234,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Tool output turned my `\u` escapes into raw invisible characters in a test file once; grep new files for non-ASCII bytes (`grep -nP '[^\x00-\x7F]'`) and convert them to escapes. Four mutants survived the first run (all small details); add a test for each.
 - A pixel-overlap check in headless Chromium makes "looks alike" measurable; it removed one weak table entry.
 - Domain done: text hygiene / Unicode security. Score 2.7, Delight 2~. Next: still ask a person; a text or file tool again, or something that grows over days.
+
+
+## 2026-12-10 (Butterfly Pendulums)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). For a chaotic system compare only short times against an oracle in a different formulation (Hamiltonian against Newtonian); to test a live readout, freeze the page's animation and drive it with a fixed step, then replay the same sampling in the oracle.
+- My energy tolerance was too tight for RK4 on a chaotic orbit; state truncation drift rather than loosening silently. Seven mutants survived the first run, all in bounds and conventions (window limits, angle wrap, step count): write a test per bound.
+- Run scripts from the folder they live in or write beside `__file__`; one output file landed in the wrong folder, and the working directory changed between tool calls.
+- Domain done: chaos / double pendulum. Score 2.6, Delight 2.5~. Next: still ask a person; try a text or file tool, or something that grows over days.

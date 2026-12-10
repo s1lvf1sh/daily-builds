@@ -355,6 +355,15 @@
       "url": "builds/ghost-glyphs/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Butterfly Pendulums",
+      "slug": "butterfly-pendulums",
+      "date": "2026-12-10",
+      "blurb": "Dozens of double pendulums start a hair apart and fly apart within seconds, with a log chart of the growth and a clickable map of start angles coloured by time to first flip; checked against an independent Hamiltonian oracle (trajectories, 576 flip cells, normal-mode periods, the growth readout) and 27 of 27 engine mutants.",
+      "url": "builds/butterfly-pendulums/",
+      "rating": 2.6,
+      "status": "complete"
     }
   ]
 }

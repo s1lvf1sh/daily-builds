@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butterfly Pendulums</title>
+<meta name="description" content="Dozens of double pendulums start almost identically and then fly apart. Click the map to choose where they start.">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#1f1d1a;--mute:#6a655d;--line:#dcd6cb;--acc:#c2410c;--code:#efebe3}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1e1b16;--ink:#f1ede4;--mute:#a8a195;--line:#3a352c;--acc:#fb923c;--code:#27231c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2rem 0}
+.lead{margin:.2rem 0 1rem;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+h2{font-size:.8rem;color:var(--mute);margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em}
+canvas{display:block;width:100%;height:auto;border-radius:6px;background:#0c0b10;touch-action:none}
+#map{cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 0}
+label{font-size:.9rem;color:var(--mute);display:flex;gap:6px;align-items:center}
+input[type=range]{width:130px}
+button{font:inherit;background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+.read{font-variant-numeric:tabular-nums;font-size:.95rem;margin-top:6px}
+.read b{color:var(--acc)}
+.note{font-size:.85rem;color:var(--mute);margin:6px 0 0}
+details{font-size:.9rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Butterfly Pendulums</h1>
+<p class="lead">Every pendulum below starts almost exactly where its neighbours do. Watch how long it takes them to disagree, then click the map to start somewhere else.</p>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>The fan</h2>
+      <canvas id="stage" width="640" height="520" aria-label="Many double pendulums swinging"></canvas>
+      <div class="row">
+        <button id="restart" class="pri">Restart</button>
+        <button id="pause">Pause</button>
+        <button id="random">Random start</button>
+        <label>Gap <input id="gap" type="range" min="-9" max="-2" step="0.25" value="-5"> <span id="gapv"></span></label>
+        <label>Count <input id="count" type="range" min="2" max="150" step="1" value="60"> <span id="countv"></span></label>
+        <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"> <span id="speedv"></span></label>
+      </div>
+      <div class="read" id="readout" aria-live="off"></div>
+    </div>
+    <div class="card">
+      <h2>How fast they part (log scale)</h2>
+      <canvas id="chart" width="640" height="200" aria-label="Separation of the outermost pendulums against time"></canvas>
+      <p class="note">Distance in phase space between the first and last pendulum. A straight rising line means exponential growth; its slope is the Lyapunov exponent, and it flattens once the pair are as far apart as the motion allows.</p>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Start map: click to choose</h2>
+      <canvas id="map" width="360" height="360" aria-label="Map of start angles coloured by time until the first flip"></canvas>
+      <div class="row"><span class="note" id="mapstat">Computing...</span></div>
+      <p class="note">Horizontal: angle of the upper arm. Vertical: angle of the lower arm (0 is straight down, both arms released at rest). Colour is how long until either arm first swings over the top; black never does within <span id="tmax"></span> s. Mixed colours at close range are chaos you can see.</p>
+      <div class="row" id="presets"></div>
+    </div>
+    <details class="card"><summary>What exactly is simulated?</summary>
+      <p>Two equal masses on two rigid, equal, massless rods under gravity, no friction. Each pendulum is integrated with fourth-order Runge-Kutta in steps of at most 2 ms. The "gap" is the angle difference between neighbouring pendulums in the fan. At the default gap of 10^-5 radian, the first and last of 60 pendulums differ by about 0.03 degrees, and they still end up in different places within a few seconds.</p>
+      <p>Not modelled: friction, flexible rods, anything three-dimensional. Energy is conserved to about 1 part in 10 million over 20 s (checked), so the fan is a fair picture of the equations, not necessarily of a real toy with a bearing.</p>
+    </details>
+  </div>
+</div>
+</main>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
