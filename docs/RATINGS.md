@@ -54,6 +54,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-08 | Error Budget | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.7** | 4.0 | medium |
 | 2026-12-09 | Ghost Glyphs | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.7** | 4.0 | medium |
 | 2026-12-10 | Butterfly Pendulums | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
+| 2026-12-11 | Warp and Weft | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 3 | **2.9** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -332,3 +333,9 @@ Each row below is a **new dated entry**; the original rating stays above and is 
 **Verdict:** One person ran it and found little to hold their attention; Use and Delight drop.
 **Evidence:** One outside verdict (ran it, would not return). Use 0.5 (my 2.5 averaged with it, giving 1.5) and Delight 0.5, which replaces my provisional 3.5. They said they are not in the audience of people who want to build a sundial, and called it "interesting as a thought experiment" with little to catch the user. Correctness evidence is unchanged.
 **Biggest gap:** still nobody has printed it and built a dial, which was already the gap. The verdict suggests the page does not engage a visitor who is not already set on building one.
+
+### Warp and Weft: 2.9 (2026-12-11)
+**Verdict:** A clear, explorable weaving-draft editor whose cloth, float and repeat calculations and WIF files were checked against a second implementation, but no weaver has used it and no real weaving program has opened its files.
+**Evidence:** 22 Node tests pass. A Python oracle (cloth as a boolean matrix product, floats by `itertools.groupby`, repeats from the definition, WIF written and read with `configparser`) agreed on 600 seeded random drafts, including both WIF directions. 31 of 31 mutants killed (25 of 31 on the first full run; I added tests for the survivors). 30 checks in headless Chromium: all 1,024 opening drawdown pixels match the engine, clicks and drags edit the right grid, undo, resize, share link, WIF download and open, a junk file refused, no overflow at 375 and 320 px, no console errors; one browser check was shown to fail when I broke the page. Proof is 3.5, not 4: oracle and engine share an author and a spec, and only Chromium was tried.
+**Scores:** Ambition 2.5 (a real editing model with multi-treadle picks, sinking shed, WIF, but small maths), Craft 3.5, Proof 3.5, Delight 2.5~ (instant feedback from a click, but judged from screenshots), Use 2.5~ (a defined audience of hobby weavers and pattern designers, narrow, and untested with one), Originality 3 (draft editors exist; this is a fresh small web version with float warnings). Mean 2.92, shown as 2.9; cap 4.0.
+**Biggest gap:** no weaver has tried it, and I never opened an exported WIF in real weaving software, so Use and the WIF claim are unconfirmed.

@@ -241,3 +241,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - My energy tolerance was too tight for RK4 on a chaotic orbit; state truncation drift rather than loosening silently. Seven mutants survived the first run, all in bounds and conventions (window limits, angle wrap, step count): write a test per bound.
 - Run scripts from the folder they live in or write beside `__file__`; one output file landed in the wrong folder, and the working directory changed between tool calls.
 - Domain done: chaos / double pendulum. Score 2.6, Delight 2.5~. Next: still ask a person; try a text or file tool, or something that grows over days.
+
+
+## 2026-12-11 (Warp and Weft)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Writing the oracle as a different formulation (a boolean matrix product against the engine's loops) plus a file format round trip through a standard-library parser (`configparser`) in both directions was cheap and strong.
+- Four of my hand-written expectations were wrong (a period of a short sequence, a test title that contained a section name, an undo count, a plain-weave picture). The code was right each time; derive expectations from the rule and check the test, not only the engine.
+- Mouse tests on a tall page fail silently when the canvas has scrolled out of the viewport (two clicks did nothing): scroll the canvas into view before each click. Mutants first run: 6 survived, all in resize and sanitising code; add one test per guard.
+- Domain done: weaving drafts / textiles. Score 2.9. Next: still ask a person; try a text or file tool, or something that grows over days.

@@ -364,6 +364,15 @@
       "url": "builds/butterfly-pendulums/",
       "rating": 2.6,
       "status": "complete"
+    },
+    {
+      "title": "Warp and Weft",
+      "slug": "warp-and-weft",
+      "date": "2026-12-11",
+      "blurb": "Design woven cloth the way weavers do: thread the shafts, tie up the treadles, press the treadling and the pattern appears, with float-length warnings, a repeat finder, WIF import and export; checked against an independent Python oracle (600 random drafts, boolean matrix product, configparser WIF) and 31 of 31 engine mutants.",
+      "url": "builds/warp-and-weft/",
+      "rating": 2.9,
+      "status": "complete"
     }
   ]
 }
