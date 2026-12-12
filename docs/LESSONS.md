@@ -248,3 +248,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Four of my hand-written expectations were wrong (a period of a short sequence, a test title that contained a section name, an undo count, a plain-weave picture). The code was right each time; derive expectations from the rule and check the test, not only the engine.
 - Mouse tests on a tall page fail silently when the canvas has scrolled out of the viewport (two clicks did nothing): scroll the canvas into view before each click. Mutants first run: 6 survived, all in resize and sanitising code; add one test per guard.
 - Domain done: weaving drafts / textiles. Score 2.9. Next: still ask a person; try a text or file tool, or something that grows over days.
+
+
+## 2026-12-12 (Herbarium)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Redoing a rewriting system in Python (string join plus complex-number turtle) and comparing every segment was cheap and exact; for randomised code (mutation, crossing) check properties in the oracle (legal, balanced, viable, different) and test mixing across many seeds.
+- A hostile-input test with tiny limits found a real infinite loop in my own sanitiser: a hang with near-zero CPU in a subprocess means a loop, not a slow test. Run the dump script alone with a timeout. A screenshot caught what the stem-count filter did not (bare sticks among the plants).
+- Eleven of 49 mutants survived the first run (cap boundary, length limits, crossing, SVG flip); one was equivalent. Run mutants in the background: a few minutes with the oracle in the suite.
+- Domain done: generative plants / L-systems with a saved collection. Score 2.8, Delight 2.5~, Use 2~. Next: still ask a person; consider a tool for files or text, or something shared across days.

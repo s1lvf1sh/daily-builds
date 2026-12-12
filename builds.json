@@ -373,6 +373,15 @@
       "url": "builds/warp-and-weft/",
       "rating": 2.9,
       "status": "complete"
+    },
+    {
+      "title": "Herbarium",
+      "slug": "herbarium",
+      "date": "2026-12-12",
+      "blurb": "Breed imaginary plants from tiny rewriting rules: click the one you like and its mutated children appear, edit the genome by hand, cross two plants, and press keepers into a herbarium kept in your browser; checked against an independent Python oracle (503 genomes, 600 hostile strings, 300 children) and 50 of 50 engine mutants.",
+      "url": "builds/herbarium/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

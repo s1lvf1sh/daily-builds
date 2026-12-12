@@ -55,6 +55,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-09 | Ghost Glyphs | 2.5 | 3.5 | 3.5 | 2~ | 2.5 | 2 | **2.7** | 4.0 | medium |
 | 2026-12-10 | Butterfly Pendulums | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 | 2026-12-11 | Warp and Weft | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 3 | **2.9** | 4.0 | medium |
+| 2026-12-12 | Herbarium | 2.5 | 3.5 | 3.5 | 2.5~ | 2~ | 2.5 | **2.8** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -339,3 +340,9 @@ Each row below is a **new dated entry**; the original rating stays above and is 
 **Evidence:** 22 Node tests pass. A Python oracle (cloth as a boolean matrix product, floats by `itertools.groupby`, repeats from the definition, WIF written and read with `configparser`) agreed on 600 seeded random drafts, including both WIF directions. 31 of 31 mutants killed (25 of 31 on the first full run; I added tests for the survivors). 30 checks in headless Chromium: all 1,024 opening drawdown pixels match the engine, clicks and drags edit the right grid, undo, resize, share link, WIF download and open, a junk file refused, no overflow at 375 and 320 px, no console errors; one browser check was shown to fail when I broke the page. Proof is 3.5, not 4: oracle and engine share an author and a spec, and only Chromium was tried.
 **Scores:** Ambition 2.5 (a real editing model with multi-treadle picks, sinking shed, WIF, but small maths), Craft 3.5, Proof 3.5, Delight 2.5~ (instant feedback from a click, but judged from screenshots), Use 2.5~ (a defined audience of hobby weavers and pattern designers, narrow, and untested with one), Originality 3 (draft editors exist; this is a fresh small web version with float warnings). Mean 2.92, shown as 2.9; cap 4.0.
 **Biggest gap:** no weaver has tried it, and I never opened an exported WIF in real weaving software, so Use and the WIF claim are unconfirmed.
+
+### Herbarium: 2.8 (2026-12-12)
+**Verdict:** A plant-breeding toy whose growth, mutation, crossing and file-writing code was checked against a second implementation, but nobody has used it, and whether the plants are actually pleasing is my guess from screenshots.
+**Evidence:** 18 Node tests pass. A Python oracle (rewriting by string join, turtle geometry with complex numbers, a different sanitiser) agreed on 503 genomes, 600 hostile strings and 300 bred and crossed children; SVG output parsed as XML with one path per stem. 50 of 50 engine mutants killed (38 of 49 on the first run; tests added for the rest). 31 browser checks pass in headless Chromium: real clicks, typing, a reload, share link, SVG download, 320 and 375 px widths, dark mode, keyboard, corrupt storage. The oracle found a real infinite loop in my bracket-closing code on its first run.
+**Scores:** Ambition 2.5 (a known formalism with a mutation, crossing and viability layer plus editor and shelf), Craft 3.5, Proof 3.5 (independent oracle and real browser, but one author and no outside user), Delight 2.5~ (click a plant and watch its children, but judged from screenshots and earlier verdicts say discount that), Use 2~ (a toy; the herbarium shelf gives a reason to return, untested), Originality 2.5 (L-systems and Dawkins-style breeding both exist; the combination with a hand-editable genome and pressed shelf is modest).
+**Biggest gap:** no person has played with it, so Delight and Use are guesses, and I never judged whether the bred plants are good-looking beyond my own reading of screenshots.
