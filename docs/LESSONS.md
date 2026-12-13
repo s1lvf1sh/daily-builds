@@ -255,3 +255,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - A hostile-input test with tiny limits found a real infinite loop in my own sanitiser: a hang with near-zero CPU in a subprocess means a loop, not a slow test. Run the dump script alone with a timeout. A screenshot caught what the stem-count filter did not (bare sticks among the plants).
 - Eleven of 49 mutants survived the first run (cap boundary, length limits, crossing, SVG flip); one was equivalent. Run mutants in the background: a few minutes with the oracle in the suite.
 - Domain done: generative plants / L-systems with a saved collection. Score 2.8, Delight 2.5~, Use 2~. Next: still ask a person; consider a tool for files or text, or something shared across days.
+
+
+## 2026-12-13 (Subtitle Sync)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A second parser built on a different principle (global regex matches, then slicing) against a line state machine made a strong oracle for a text format; every early disagreement was an edge in the oracle (empty cue, end-of-text newline), so debug the oracle first but still read the case.
+- Playwright `fill` on a 200 KB string timed out; set the value with `evaluate`. A native file input overflowed a 320 px screen: always run the scrollWidth check. Scroll the canvas into view before reading its bounding box for a click.
+- Three of 16 hand-written expectations were wrong again. Boundary tests on both sides (832/833) kill comparison mutants; a mutant that is equivalent by construction should be dropped with a written reason.
+- Domain done: subtitle files / timing repair. Score 2.7, Use 2.5~ (real need, no real files or people tried). Next: still ask a person; try real-world sample data, or something that grows over days.

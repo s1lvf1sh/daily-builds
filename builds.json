@@ -382,6 +382,15 @@
       "url": "builds/herbarium/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Subtitle Sync",
+      "slug": "subtitle-sync",
+      "date": "2026-12-13",
+      "blurb": "Fix subtitle files in your browser: shift, stretch out drift by typing two true times, change frame rate, convert SRT and VTT, and flag lines too fast to read; checked against an independent Python oracle (1,500 files, 12,517 cues) and 51 of 51 engine mutants.",
+      "url": "builds/subtitle-sync/",
+      "rating": 2.7,
+      "status": "complete"
     }
   ]
 }

@@ -56,6 +56,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-10 | Butterfly Pendulums | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5 | 2 | **2.6** | 4.0 | medium |
 | 2026-12-11 | Warp and Weft | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 3 | **2.9** | 4.0 | medium |
 | 2026-12-12 | Herbarium | 2.5 | 3.5 | 3.5 | 2.5~ | 2~ | 2.5 | **2.8** | 4.0 | medium |
+| 2026-12-13 | Subtitle Sync | 2.5 | 3.5 | 3.5 | 2~ | 2.5~ | 2 | **2.7** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -346,3 +347,9 @@ Each row below is a **new dated entry**; the original rating stays above and is 
 **Evidence:** 18 Node tests pass. A Python oracle (rewriting by string join, turtle geometry with complex numbers, a different sanitiser) agreed on 503 genomes, 600 hostile strings and 300 bred and crossed children; SVG output parsed as XML with one path per stem. 50 of 50 engine mutants killed (38 of 49 on the first run; tests added for the rest). 31 browser checks pass in headless Chromium: real clicks, typing, a reload, share link, SVG download, 320 and 375 px widths, dark mode, keyboard, corrupt storage. The oracle found a real infinite loop in my bracket-closing code on its first run.
 **Scores:** Ambition 2.5 (a known formalism with a mutation, crossing and viability layer plus editor and shelf), Craft 3.5, Proof 3.5 (independent oracle and real browser, but one author and no outside user), Delight 2.5~ (click a plant and watch its children, but judged from screenshots and earlier verdicts say discount that), Use 2~ (a toy; the herbarium shelf gives a reason to return, untested), Originality 2.5 (L-systems and Dawkins-style breeding both exist; the combination with a hand-editable genome and pressed shelf is modest).
 **Biggest gap:** no person has played with it, so Delight and Use are guesses, and I never judged whether the bred plants are good-looking beyond my own reading of screenshots.
+
+### Subtitle Sync: 2.7 (2026-12-13)
+**Verdict:** A subtitle repair tool whose parsing, time maths and checks were verified against a second implementation, but only on synthetic files and with nobody having used it.
+**Evidence:** 19 Node tests pass. A Python oracle (whole-text parsing, exact `Fraction` maths, its own lint and fix) agreed on 1,500 random files, 12,517 cues, 30,517 comparisons, 0 mismatches. 51 of 51 engine mutants killed (48 of 52 on the first run; tests added for three, one equivalent mutant left out). 31 checks in headless Chromium pass: stretch lands a cue within 2 ms of its known true time, downloads re-parse to the page's cues, a junk file is refused, markup in a cue stays inert, 5,000 cues load in about 400 ms, no overflow at 375 and 320 px, no console errors. Every oracle disagreement before the final run was a bug in the oracle. Proof is 3.5, not 4: one author wrote engine and oracle, and no real subtitle file was used.
+**Scores:** Ambition 2.5 (a format parser, exact resync, lint and fix, timeline, but small maths), Craft 3.5, Proof 3.5, Delight 2~ (a clear timeline and instant feedback, but a utility, judged from screenshots), Use 2.5~ (a real recurring need, but untested with real files or a person, and desktop editors already do this), Originality 2 (subtitle editors exist; this is a small web version). Mean 2.67, shown as 2.7; cap 4.0.
+**Biggest gap:** never run on a real subtitle file or by a person who needs one, so Use is a guess and real-world quirks are unknown.

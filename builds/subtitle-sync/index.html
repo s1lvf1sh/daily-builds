@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtitle Sync</title>
+<meta name="description" content="Fix subtitle files in your browser: shift, stretch out drift, change frame rate, convert SRT and VTT, and find lines too fast to read.">
+<style>
+:root{--bg:#f6f4ef;--card:#fffdf8;--ink:#1f2328;--mute:#5d6570;--line:#d9d4c8;--acc:#1b6b5a;--accInk:#fff;--ok:#2f8f5b;--warn:#c98a10;--bad:#c0392b;--sel:#e3efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1c2024;--ink:#e8e6e1;--mute:#9aa3ad;--line:#343b42;--acc:#4fb69c;--accInk:#0b1512;--ok:#4fb36f;--warn:#e0a830;--bad:#ef6b5b;--sel:#22342e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:.2em 0 .1em}
+.sub{color:var(--mute);margin:0 0 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+h2{font-size:1rem;margin:0 0 8px}
+textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:36px}
+input[type=file]{max-width:100%;min-width:0}
+input.t{width:9.5em}input.n{width:5em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:.85rem;background:var(--bg)}
+.chip.bad{border-color:var(--bad);color:var(--bad)}.chip.ok{border-color:var(--ok);color:var(--ok)}
+canvas{width:100%;height:110px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+.tools section{margin:0}
+.tablewrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:4px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--card)}
+tr.sel{background:var(--sel)}tr{cursor:pointer}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.txt{white-space:pre-wrap;word-break:break-word;min-width:12em}
+.badge{display:inline-block;font-size:.72rem;border-radius:4px;padding:0 5px;margin:0 3px 2px 0;border:1px solid var(--bad);color:var(--bad)}
+.fast{color:var(--bad);font-weight:600}
+.msg{min-height:1.4em;font-size:.92rem}.msg.err{color:var(--bad)}
+.hidden{display:none}
+#drop.over{outline:3px dashed var(--acc)}
+@media (max-width:520px){input.t{width:8em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Subtitle Sync</h1>
+<p class="sub">Open a subtitle file (SRT or WebVTT). Fix timing that is late, early or slowly drifting, convert between formats, and find lines that flash by too fast to read. Nothing leaves your browser.</p>
+
+<section id="drop">
+  <h2>1. Open</h2>
+  <div class="row">
+    <input id="file" type="file" accept=".srt,.vtt,.txt,text/*" aria-label="Open a subtitle file">
+    <button id="sample">Try a sample with drift</button>
+    <span class="mute">or paste text below, or drop a file here</span>
+  </div>
+  <textarea id="paste" placeholder="Paste SRT or WebVTT text here" aria-label="Paste subtitle text"></textarea>
+  <div class="row"><button id="load" class="primary">Read pasted text</button><span id="loadmsg" class="msg" role="status"></span></div>
+</section>
+
+<div id="work" class="hidden">
+<section>
+  <h2>2. Look</h2>
+  <div id="summary" class="mute"></div>
+  <div id="chips" class="chips"></div>
+  <canvas id="tl" tabindex="0" aria-label="Timeline of subtitle cues, coloured by reading speed. Click a bar to select it."></canvas>
+  <div class="mute">Each bar is one cue. <span style="color:var(--ok)">Green</span> is comfortable, <span style="color:var(--warn)">amber</span> is brisk, <span style="color:var(--bad)">red</span> is faster than the reading limit; a thin red line above marks any problem.</div>
+</section>
+
+<div class="grid tools">
+<section>
+  <h2>Shift everything</h2>
+  <div class="row"><input id="shiftms" class="n" type="number" value="1000" step="100" aria-label="Milliseconds"> <span class="mute">ms</span>
+  <button id="earlier">Earlier</button><button id="later">Later</button></div>
+  <div class="mute">Moves every cue by the same amount. Use it when the file is late or early by the same time all the way through.</div>
+</section>
+<section>
+  <h2>Stretch to fix drift</h2>
+  <div class="row"><label>Cue <input id="a1n" class="n" type="number" min="1" value="1" aria-label="First anchor cue number"></label> should start at <input id="a1t" class="t" value="" aria-label="First anchor target time"></div>
+  <div class="row"><label>Cue <input id="a2n" class="n" type="number" min="1" value="1" aria-label="Second anchor cue number"></label> should start at <input id="a2t" class="t" value="" aria-label="Second anchor target time"></div>
+  <div class="row"><button id="resync" class="primary">Sync</button><span id="syncinfo" class="mute"></span></div>
+  <div class="mute">Watch the video, note when two lines (one near the start, one near the end) really begin, and type those times. Everything between is stretched to match. Times look like <code>1:02:03.5</code> or <code>62.5</code>.</div>
+</section>
+<section>
+  <h2>Change frame rate</h2>
+  <div class="row"><select id="fps1" aria-label="File is timed for"></select> to <select id="fps2" aria-label="Video plays at"></select><button id="refps">Convert</button></div>
+  <div class="mute">The file was timed for the first rate but your video runs at the second. A tell-tale sign is drift that grows steadily.</div>
+</section>
+<section>
+  <h2>Tidy up</h2>
+  <div class="row"><button id="fix">Fix overlaps and short cues</button></div>
+  <div class="mute">Sorts cues by start time, trims any that run into the next, and lengthens very short ones where there is room. It never changes the words.</div>
+</section>
+</div>
+
+<section>
+  <h2>3. Cues</h2>
+  <div class="row"><button id="undo" disabled>Undo</button><button id="useA1" disabled>Use selected as anchor 1</button><button id="useA2" disabled>Use selected as anchor 2</button><span id="msg" class="msg" role="status"></span></div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Start</th><th>End</th><th>Len</th><th>Chars/s</th><th>Text</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section>
+  <h2>4. Save</h2>
+  <div class="row"><button id="dlsrt" class="primary">Download .srt</button><button id="dlvtt">Download .vtt</button><button id="copy">Copy as SRT</button></div>
+</section>
+</div>
+</main>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
