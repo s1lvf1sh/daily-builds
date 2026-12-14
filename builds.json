@@ -391,6 +391,15 @@
       "url": "builds/subtitle-sync/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Tree Ring Diary",
+      "slug": "tree-ring-diary",
+      "date": "2026-12-14",
+      "blurb": "Score each day from 1 to 5 and your diary grows into the cross-section of a tree: one ring per year, wide in good seasons and thin in hard ones, with streaks, a ring-width index, CSV import and export and a PNG of the trunk; checked against an independent Python oracle (1,000 random diaries, 40,281 comparisons) and 65 of 65 engine mutants.",
+      "url": "builds/tree-ring-diary/",
+      "rating": 2.9,
+      "status": "complete"
     }
   ]
 }

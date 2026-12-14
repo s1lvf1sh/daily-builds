@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree Ring Diary</title>
+<meta name="description" content="Score each day from 1 to 5 and your diary grows into the cross-section of a tree: one ring per year, wide in good seasons, thin in hard ones.">
+<style>
+:root{--bg:#f4efe6;--card:#fffaf0;--ink:#2a2118;--mute:#6b5d4d;--line:#dccfb8;--acc:#8a4b1f;--accInk:#fff;--sel:#f0e2c8;--bad:#a8341f}
+@media (prefers-color-scheme:dark){:root{--bg:#17130f;--card:#201a14;--ink:#efe6d6;--mute:#b0a08a;--line:#3b3025;--acc:#d9954f;--accInk:#1a1109;--sel:#34281a;--bad:#ef7b63}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:.2em 0 .1em;font-family:Georgia,serif}
+.sub{color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+h2{font-size:1rem;margin:0 0 8px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:8px;background:var(--bg);touch-action:manipulation}
+button,input{font:inherit;color:var(--ink)}
+button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:40px}
+button.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:40px;width:100%}
+input[type=file]{max-width:100%;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.scores{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scores button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;line-height:1.2}
+.scores button b{font-size:1.2rem}
+.scores button small{font-size:.7rem;color:var(--mute)}
+.scores button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:0}
+.sw{width:100%;height:8px;border-radius:4px;margin-bottom:4px}
+.mute{color:var(--mute);font-size:.9rem}
+#msg{min-height:1.4em;font-size:.9rem}
+#msg.err{color:var(--bad)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:.92rem}
+dt{color:var(--mute)}dd{margin:0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:6px}
+.bars i{flex:1;background:var(--acc);border-radius:2px 2px 0 0;min-height:2px;opacity:.85}
+.bars.m i{background:#6a8f4e}
+.lab{display:flex;gap:3px;font-size:.66rem;color:var(--mute)}.lab span{flex:1;text-align:center}
+#empty{position:absolute;inset:auto 0 12% 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;pointer-events:none}
+#empty button{pointer-events:auto}
+.stage{position:relative}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>Tree Ring Diary</h1>
+<p class="sub">Give each day a score from 1 to 5. Every year becomes a ring: wide where the days were good, thin where they were hard. Click the trunk to read any day.</p>
+<div class="grid">
+  <div>
+    <section class="stage">
+      <canvas id="cv" width="900" height="900" tabindex="0" role="img" aria-label="Cross-section of a tree whose rings are the years of the diary"></canvas>
+      <div id="empty"><div style="font-family:Georgia,serif;font-size:1.2rem">An empty trunk</div><div class="mute">Score today on the right, or look at a grown one.</div><button class="primary" id="demo">Grow six demo years</button></div>
+    </section>
+    <section>
+      <h2>Ring width index by year <span class="mute" style="font-weight:400">(1.00 = an average ring)</span></h2>
+      <div class="bars" id="ybars" aria-hidden="true"></div><div class="lab" id="ylab" aria-hidden="true"></div>
+      <h2 style="margin-top:12px">Average by month, all years</h2>
+      <div class="bars m" id="mbars" aria-hidden="true"></div><div class="lab" id="mlab" aria-hidden="true"></div>
+      <p class="sr" id="srsummary" aria-live="polite"></p>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Log a day</h2>
+      <label class="mute" for="date">Date</label>
+      <div class="row" style="margin-top:2px"><button id="prev" aria-label="Previous day">&larr;</button><input id="date" type="date" style="flex:1;width:auto;min-width:0"><button id="next" aria-label="Next day">&rarr;</button></div>
+      <div class="scores" id="scores" role="group" aria-label="Score for this day"></div>
+      <label class="mute" for="note" style="display:block;margin-top:8px">Note (optional)</label>
+      <input id="note" maxlength="280" placeholder="one line about the day" autocomplete="off">
+      <div class="row"><button id="save" class="primary">Save day</button><button id="del">Remove</button><button id="today">Today</button></div>
+      <div id="msg" aria-live="polite"></div>
+      <p class="mute" style="margin:4px 0 0">Keys on the trunk: arrows move a day or week, 1 to 5 score it.</p>
+    </section>
+    <section>
+      <h2>This diary</h2>
+      <dl id="stats"></dl>
+    </section>
+    <section>
+      <h2>Keep it</h2>
+      <p class="mute" style="margin-top:0">Stored only in this browser. Export a CSV to keep a copy or move it.</p>
+      <div class="row"><button id="csv">Download CSV</button><button id="png">Save picture</button></div>
+      <label class="mute" for="file">Import CSV (date,score,note)</label>
+      <input id="file" type="file" accept=".csv,text/csv,text/plain">
+      <div class="row"><button id="clear">Clear everything</button></div>
+    </section>
+  </div>
+</div>
+</main>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

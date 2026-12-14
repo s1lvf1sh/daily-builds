@@ -262,3 +262,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Playwright `fill` on a 200 KB string timed out; set the value with `evaluate`. A native file input overflowed a 320 px screen: always run the scrollWidth check. Scroll the canvas into view before reading its bounding box for a click.
 - Three of 16 hand-written expectations were wrong again. Boundary tests on both sides (832/833) kill comparison mutants; a mutant that is equivalent by construction should be dropped with a written reason.
 - Domain done: subtitle files / timing repair. Score 2.7, Use 2.5~ (real need, no real files or people tried). Next: still ask a person; try real-world sample data, or something that grows over days.
+
+
+## 2026-12-14 (Tree Ring Diary)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Standard-library oracles are cheap and strong for date and file-format code (`datetime`, `csv` in both directions); the first full run found a real CSV round-trip flaw in my spreadsheet-formula guard. A seeded generator can be cross-checked by porting its PRNG to Python.
+- A mutant on a defensive clamp pointed at a real float edge (`atan2` of a tiny negative plus 2 pi equals 2 pi exactly). JavaScript `trim()` removes a BOM, so a "BOM kept" mutant is equivalent; and a loop bound that reads an undefined neighbour is skipped by a later guard. Say why when you drop an equivalent mutant.
+- Polar pictures have pixel limits: near the centre a click spans several days, so browser tests need a stated tolerance there. Anything state-dependent (a demo button hidden once data exists) must be cleared first in tests. Wait for async messages instead of reading them straight after `setInputFiles`.
+- Raw per-day noise stacked up as rings looked like a sunburst; display smoothing fixed it without touching data. Look at a screenshot before writing any tests.
+- Domain done: personal diary / tree-ring visualisation. Score 2.9, Delight 2.5~, Use 2.5~ (private, never used by a person). Next: still ask a person; try something shared or something with real files.
