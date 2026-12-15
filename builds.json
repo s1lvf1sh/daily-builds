@@ -400,6 +400,15 @@
       "url": "builds/tree-ring-diary/",
       "rating": 2.9,
       "status": "complete"
+    },
+    {
+      "title": "Cogwise",
+      "slug": "cogwise",
+      "date": "2026-12-15",
+      "blurb": "Type a ratio and the gears you have and get the one-, two- or three-stage gear trains whose tooth counts come closest, then watch the best one turn, meshed; checked against a brute-force Python oracle (600 cases, 4,315 answers) and 43 of 43 engine mutants.",
+      "url": "builds/cogwise/",
+      "rating": 2.9,
+      "status": "complete"
     }
   ]
 }

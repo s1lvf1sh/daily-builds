@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cogwise</title>
+<meta name="description" content="Type a ratio and get the gear trains whose tooth counts come closest, then watch the best one turn.">
+<style>
+:root{--bg:#f3efe7;--card:#fffdf8;--ink:#26221c;--mute:#675f52;--line:#d9d0c0;--acc:#a0552a;--accInk:#fff;--sel:#f1e3cc;--bad:#a8341f}
+@media (prefers-color-scheme:dark){:root{--bg:#16140f;--card:#1f1c16;--ink:#eee7d8;--mute:#b3a994;--line:#383227;--acc:#e0975a;--accInk:#1b1209;--sel:#33291b;--bad:#f08a72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.8rem;margin:.2em 0 .1em;font-family:Georgia,serif}
+.sub{color:var(--mute);margin:0 0 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+h2{font-size:1rem;margin:0 0 8px}
+label{display:block;font-size:.85rem;color:var(--mute);margin:0 0 3px}
+input,select,button{font:inherit;color:var(--ink)}
+input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:40px;width:100%}
+button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:40px}
+button.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,9rem);gap:10px;align-items:end}
+@media (max-width:700px){.form{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.chk{display:flex;gap:6px;align-items:center;margin:0;font-size:.95rem;color:var(--ink)}
+#msg{margin:10px 0 0;color:var(--mute);font-size:.92rem;min-height:1.4em}#msg.bad{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.8rem;color:var(--mute);font-weight:600}
+tbody tr{cursor:pointer}tbody tr[aria-selected=true]{background:var(--sel);font-weight:600}
+td.train{font-family:ui-monospace,Menlo,Consolas,monospace}
+#svg{display:block;width:100%;height:auto;max-height:420px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+.tlabel{font-family:system-ui,sans-serif;pointer-events:none}
+#detail p{margin:.4em 0}
+.speed{display:flex;align-items:center;gap:8px}.speed input{width:9rem}
+footer{color:var(--mute);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cogwise</h1>
+<p class="sub">Type the ratio you need and the gears you have. Cogwise searches every combination and shows the trains that get closest, then turns the best one.</p>
+<section aria-label="Search">
+  <div class="form">
+    <div><label for="target">Target: output turns per input turn</label><input id="target" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+    <div><label for="teeth">Gears you can use (tooth counts, ranges allowed)</label><input id="teeth" type="text" autocomplete="off" spellcheck="false"></div>
+    <div><label for="stages">Most stages</label><select id="stages"><option value="1">1</option><option value="2" selected>2</option><option value="3">3 (small sets)</option></select></div>
+  </div>
+  <div class="row">
+    <label class="chk"><input id="coax" type="checkbox"> Equal centre distance (input and output shafts in line)</label>
+    <button id="go" class="primary">Find trains</button>
+  </div>
+  <div class="row" role="group" aria-label="Examples"><span style="color:var(--mute);font-size:.85rem">Try:</span>
+    <button data-preset="pi">π</button><button data-preset="year">One turn per year (3 stages)</button><button data-preset="moon">Moon month in days</button><button data-preset="twelve">1 : 12</button><button data-preset="phi">Golden ratio</button><button data-preset="lathe">Inches to mm (lathe gears)</button>
+  </div>
+  <p id="msg" role="status" aria-live="polite"></p>
+</section>
+<section id="view" hidden aria-label="The selected train">
+  <h2>The selected train</h2>
+  <svg id="svg" role="img" aria-label="Gear train" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="row"><button id="play" aria-pressed="false">Turn the input</button><span class="speed"><label for="speed" style="margin:0">Input speed</label><input id="speed" type="range" min="6" max="240" value="40" aria-valuetext="turns per minute"></span><button id="copy">Copy this train</button><button id="share">Copy link to this search</button></div>
+  <div id="detail"></div>
+</section>
+<section aria-label="Results"><h2>Best trains</h2>
+  <div class="scroll"><table id="tbl" hidden><thead><tr><th>#</th><th>Train (driver/driven × …)</th><th>Stages</th><th>Teeth</th><th>Ratio</th><th>Error</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<footer>Each stage is a driver gear meshing a driven gear: output speed = input speed × driver teeth / driven teeth. Several stages multiply. A driven gear and the next driver sit on one shaft. Gears are drawn at module 1 with simple trapezoid teeth; check real module, pressure angle and strength before cutting metal. Runs entirely in your browser.</footer>
+</main>
+<script src="src/engine.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

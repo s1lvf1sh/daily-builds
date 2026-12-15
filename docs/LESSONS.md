@@ -270,3 +270,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Polar pictures have pixel limits: near the centre a click spans several days, so browser tests need a stated tolerance there. Anything state-dependent (a demo button hidden once data exists) must be cleared first in tests. Wait for async messages instead of reading them straight after `setInputFiles`.
 - Raw per-day noise stacked up as rings looked like a sunburst; display smoothing fixed it without touching data. Look at a screenshot before writing any tests.
 - Domain done: personal diary / tree-ring visualisation. Score 2.9, Delight 2.5~, Use 2.5~ (private, never used by a person). Next: still ask a person; try something shared or something with real files.
+
+
+## 2026-12-15 (Cogwise)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A brute-force oracle with `Fraction` over every train (grouped by exact reduced ratio) is cheap and strong for discrete optimisation; size the cases so a run takes about a minute (3 stages only for 8 or fewer gear sizes). Exact rational targets make ranking and ties testable.
+- For anything drawn, read the geometry back from the DOM (positions, rotations, tooth counts from the path) and test the physical rule independently: it caught a half-tooth phase error (a dropped pi) that screenshots and engine tests missed. Round rotation values to enough decimals or step tests will fail by quantisation.
+- A speculative guard (a 50% error cut-off) emptied a preset; open every preset in the browser run and assert it is non-empty. A mutant that hangs the engine crashed my harness: treat timeouts as kills. Three of five first-run survivors were boundary details (a reversed range hidden behind a size check, unit thresholds); write the boundary test for each guard.
+- Domain done: mechanical design / gear trains. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; consider something shared, something with real files, or something that grows over days.
