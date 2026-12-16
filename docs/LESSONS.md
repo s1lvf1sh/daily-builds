@@ -277,3 +277,12 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - For anything drawn, read the geometry back from the DOM (positions, rotations, tooth counts from the path) and test the physical rule independently: it caught a half-tooth phase error (a dropped pi) that screenshots and engine tests missed. Round rotation values to enough decimals or step tests will fail by quantisation.
 - A speculative guard (a 50% error cut-off) emptied a preset; open every preset in the browser run and assert it is non-empty. A mutant that hangs the engine crashed my harness: treat timeouts as kills. Three of five first-run survivors were boundary details (a reversed range hidden behind a size check, unit thresholds); write the boundary test for each guard.
 - Domain done: mechanical design / gear trains. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; consider something shared, something with real files, or something that grows over days.
+
+
+## 2026-12-16 (Mould Roads)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A pure-Python dense Gaussian-elimination solve is a fine oracle for a conjugate-gradient solver on graphs of a few dozen nodes (400 cases, 8,434 steps in about a second). Restrict the oracle's solve to the component holding the pair, or lakes that split the map make it singular.
+- A model with a classical answer in a special case (one pair of towns gives the shortest path) is a strong test of behaviour, not only arithmetic. Try the claim in a throwaway script first: bias 1 converges slowly and keeps near-ties, so I tested "widest roads equal the path" instead of "only the path remains".
+- Dynamics with one input at a time (one pair per step) never reach a fixed point at a large step size; measure change per full round, and draw the widths once per round, or the picture flickers. The browser run found it; no engine test could.
+- Two of three first-run browser failures were wrong test expectations (drag semantics, a label format): check the test before the page. Eight of 59 mutants survived the first run (defaults, a floor, return values, a radius boundary); one extra test killed seven and one was equivalent.
+- Domain done: adaptive networks / flow-feedback road building. Score 2.8, Delight 2.5~, Use 1.5~. Next: still ask a person; Use stays the weakest axis, so try a tool someone would open weekly, with real files or data.
+

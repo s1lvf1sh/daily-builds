@@ -409,6 +409,15 @@
       "url": "builds/cogwise/",
       "rating": 2.9,
       "status": "complete"
+    },
+    {
+      "title": "Mould Roads",
+      "slug": "mould-roads",
+      "date": "2026-12-16",
+      "blurb": "Drop towns on a map and a slime-mould model grows the road network between them, around lakes you paint, with a trunk-bias slider and readouts for length and detours; checked against an independent Python oracle (400 cases, 8,434 growth steps), Dijkstra shortest paths and 59 of 59 engine mutants.",
+      "url": "builds/mould-roads/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

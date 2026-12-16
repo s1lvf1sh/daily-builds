@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 16 Dec 2026 | [Mould Roads](builds/mould-roads/) | Drop towns on a map and a slime-mould model grows the road network between them, around lakes you paint, with a trunk-bias slider and readouts for length and detours; checked against an independent Python oracle (400 cases, 8,434 growth steps), Dijkstra shortest paths and 59 of 59 engine mutants. | 2.8 |
 | 15 Dec 2026 | [Cogwise](builds/cogwise/) | Type a ratio and the gears you have and get the gear trains (one to three stages) whose tooth counts come closest, then watch the best one turn, meshed; checked against a brute-force Python oracle (600 cases) and 43 of 43 engine mutants. | 2.9 |
 | 14 Dec 2026 | [Tree Ring Diary](builds/tree-ring-diary/) | Score each day from 1 to 5 and your diary grows into a tree trunk: one ring per year, wide in good seasons and thin in hard ones, with streaks, best and hardest weeks, a ring-width index, CSV import and export and a PNG of the trunk; checked against an independent Python oracle (1,000 random diaries, 40,281 comparisons) and 65 of 65 engine mutants. | 2.9 |
 | 13 Dec 2026 | [Subtitle Sync](builds/subtitle-sync/) | Fix subtitle files in your browser: shift, stretch out drift by typing two true times, change frame rate, convert SRT and VTT, and flag lines too fast to read; checked against an independent Python oracle (1,500 files, 12,517 cues) and 51 of 51 engine mutants. | 2.7 |
