@@ -286,3 +286,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Two of three first-run browser failures were wrong test expectations (drag semantics, a label format): check the test before the page. Eight of 59 mutants survived the first run (defaults, a floor, return values, a radius boundary); one extra test killed seven and one was equivalent.
 - Domain done: adaptive networks / flow-feedback road building. Score 2.8, Delight 2.5~, Use 1.5~. Next: still ask a person; Use stays the weakest axis, so try a tool someone would open weekly, with real files or data.
 
+
+
+## 2026-12-17 (Switchback)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Vincenty on the ellipsoid is a cheap independent oracle for haversine distances (agreement within 0.6%); a threshold filter has no truly independent definition, so a second implementation only checks the code, not the idea. Say so.
+- Test the geometry of a detected thing (start, length) as well as its totals: a climb that began in a flat lead-in passed every gain and grade check. Several first-run test failures were my own wrong arithmetic in the expected value; compute the truth by hand before blaming the engine.
+- A mutation run found weak assertions: a tolerance too loose to see 571 versus 575, and a "gap" test whose speed was already excluded by another guard. Eleven of 13 first-run survivors needed one targeted test each; three were equivalent (clamps and small-window guards).
+- A layout check at 375 px found a wide table overflowing the page; wrap tables in an `overflow-x:auto` container up front.
+- Domain done: GPS tracks / elevation analysis. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; no real GPX file was available, so the first thing to try on a real file is the defaults.

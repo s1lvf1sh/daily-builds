@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchback: what a GPX file really climbs</title>
+<style>
+:root{--bg:#f6f3ec;--ink:#22201c;--mute:#6b665c;--card:#fffdf8;--line:#ddd6c6;--up:#b5461f;--down:#2f6f8f;--fill:#d9cfb6;--accent:#b5461f}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a17;--ink:#ece6d8;--mute:#a49d8c;--card:#26231f;--line:#3d382f;--up:#e8825a;--down:#6fb3d4;--fill:#4a4233;--accent:#e8825a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2em 0}
+p.lead{color:var(--mute);margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+textarea{width:100%;min-height:90px;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px}
+button,label.btn{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover,label.btn:hover{border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat b{display:block;font-size:1.4rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:.85rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+svg{width:100%;height:auto;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:16px}
+.ctl label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);min-width:140px;flex:1}
+.msg{color:var(--mute);font-size:.9rem}
+.warn{color:var(--up)}
+#tip{min-height:1.5em;font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--mute)}
+@media (max-width:560px){main{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Switchback</h1>
+<p class="lead">Drop in a GPX file and see how much it really climbs. GPS elevation is noisy, so the total depends on how much wobble you ignore. Switchback shows that dependence instead of hiding it, and finds the real climbs. Everything runs in your browser; the file is never uploaded.</p>
+
+<div class="card">
+  <div class="row">
+    <label class="btn">Open a .gpx file<input id="file" type="file" accept=".gpx,.xml,application/gpx+xml,text/xml" hidden></label>
+    <button id="sample">Load synthetic sample</button>
+    <button id="paste-toggle">Paste text</button>
+  </div>
+  <div id="paste" hidden style="margin-top:8px"><textarea id="text" placeholder="Paste GPX XML here"></textarea><button id="parse">Analyse</button></div>
+  <p id="status" class="msg" role="status">Nothing loaded yet.</p>
+</div>
+
+<div id="out" hidden>
+  <div class="card"><div class="stats" id="stats"></div></div>
+
+  <div class="card">
+    <div class="ctl">
+      <label><span>Noise floor: <b id="noiseV"></b> m</span><input id="noise" type="range" min="0" max="20" step="0.5" value="3"></label>
+      <label><span>Smoothing window: <b id="smoothV"></b> m</span><input id="smooth" type="range" min="1" max="15" step="2" value="5"></label>
+      <label><span>Min climb gain: <b id="minGainV"></b> m</span><input id="minGain" type="range" min="10" max="200" step="5" value="25"></label>
+      <label><span>Min climb grade: <b id="minGradeV"></b> %</span><input id="minGrade" type="range" min="1" max="10" step="0.5" value="3"></label>
+      <label>Split length<select id="unit"><option value="1000">1 km</option><option value="1609.344">1 mile</option><option value="5000">5 km</option></select></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1.1rem">Elevation profile</h2>
+    <svg id="profile" viewBox="0 0 900 280" role="img" aria-label="Elevation profile with climbs highlighted"></svg>
+    <div id="tip" aria-live="off">Hover the profile for distance, elevation and grade.</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1.1rem">Climbs</h2>
+    <div id="climbs" style="overflow-x:auto"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1.1rem">How the total depends on the noise floor</h2>
+    <svg id="sens" viewBox="0 0 900 200" role="img" aria-label="Elevation gain versus noise floor"></svg>
+    <p class="msg">Each point is the total gain if reversals smaller than that many metres are ignored. A flat stretch means the number is stable; a steep fall means it is mostly noise.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1.1rem">Splits</h2>
+    <div id="splits" style="overflow-x:auto"></div>
+    <p class="row"><button id="copy">Copy summary as text</button><span id="copied" class="msg"></span></p>
+  </div>
+</div>
+<p class="msg">Limits: GPS and barometric elevation differ and neither is checked here; distance is flat-earth-free haversine on the points as recorded, so it ignores slope. Sample data is synthetic.</p>
+</main>
+<script src="src/gpx.js"></script>
+<script src="src/sample.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

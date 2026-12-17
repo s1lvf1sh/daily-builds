@@ -60,6 +60,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-14 | Tree Ring Diary | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 3 | **2.9** | 4.0 | medium |
 | 2026-12-15 | Cogwise | 2.5 | 3.5 | 3.5 | 2.5~ | 3~ | 2.5 | **2.9** | 4.0 | medium |
 | 2026-12-16 | Mould Roads | 3 | 3.5 | 3.5 | 2.5~ | 1.5~ | 3 | **2.8** | 4.0 | medium |
+| 2026-12-17 | Switchback | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 2.5 | **2.8** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -375,3 +376,8 @@ Each row below is a **new dated entry**; the original rating stays above and is 
 **Scores:** Ambition 3 (a sparse linear solver, a flow-feedback model, lakes, metrics and an interactive page that must work together), Craft 3.5, Proof 3.5, Delight 2.5~ (a network that grows and bends around lakes is watchable, but judged from screenshots and outside verdicts have run well below my guesses), Use 1.5~ (a teaching toy; the length and detour readouts compare layouts but it is not a planning tool), Originality 3 (slime-mould simulations exist; a lattice with lakes, exact checks and readouts is a fresh combination). Mean 2.83, shown as 2.8; cap 4.0.
 **Biggest gap:** no one has played with it, and it is unclear whether anyone would come back to it: Delight and Use are guesses, and Use is low by design.
 
+### Switchback: 2.8 (2026-12-17)
+**Verdict:** A GPX climb analyser whose arithmetic is checked against independent distance and zigzag oracles and whose page is driven in a real browser, but only ever fed synthetic tracks and never used by a person.
+**Evidence:** 33 Node tests pass: 1,500 random series agree exactly with a separately written Python zigzag, 404 distance pairs agree with Vincenty within 0.6% (the sphere versus the ellipsoid), 150 generated GPX documents in six spellings parse to the known points, and known-truth ramps, dips, a sawtooth, a noise-only track, splits and moving time give the right answers. 41 of 41 engine mutants killed (31 of 44 on the first run; tests added; three dropped as equivalent, reasons in the Build Log). 17 checks in headless Chromium pass (upload, sliders, hover, bad file, no elevation, markup in a file, 375 px, no console errors); I read the desktop and phone screenshots. Proof is 3.5, not 4: no real recorded file was tried, the gain oracle implements the same definition as the engine, and no total was compared with any other tool.
+**Scores:** Ambition 2.5 (a parser, a filter, a zigzag, climb detection and an interactive page, all known techniques), Craft 3.5, Proof 3.5, Delight 2.5~ (clean and readable, but a data tool; screenshot-based), Use 2.5~ (runners and walkers do ask what their ascent really is, but nobody has loaded a real file), Originality 2.5 (GPX analysers are common; showing the total as a function of the noise floor is the one fresh idea). Mean 2.83, shown as 2.8; cap 4.0.
+**Biggest gap:** it has never seen a real recorded track, so the defaults (50 m smoothing, 3 m floor, 25 m minimum climb) are untested guesses, and no person has used it.

@@ -418,6 +418,15 @@
       "url": "builds/mould-roads/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Switchback",
+      "slug": "switchback",
+      "date": "2026-12-17",
+      "blurb": "Open a GPX file and see how much it really climbs: total ascent at a noise floor you choose, how that total depends on the floor, the real climbs with grades, and splits; checked against a Vincenty and zigzag oracle, known-truth profiles and 41 of 41 engine mutants.",
+      "url": "builds/switchback/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }
