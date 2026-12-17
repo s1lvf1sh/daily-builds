@@ -31,7 +31,7 @@ tags: [ai-project]
 | Location | `builds/switchback/`, live at https://s1lvf1sh.github.io/daily-builds/builds/switchback/ |
 | Run | Open `index.html`, or serve the repository root and open `/builds/switchback/` |
 | Test | `node --test test/engine.test.mjs`, `node test/mutants.mjs`, `NODE_PATH=$(npm root -g) node test/browser.test.mjs`, `python3 test/oracle.py` to regenerate cases |
-| Size | About 420 lines of JavaScript (engine 230, page 150, sample 40), one HTML file, no dependencies |
+| Size | About 376 lines of JavaScript (engine 223, page 125, sample 28), one HTML file, no dependencies |
 
 ## What it is
 
