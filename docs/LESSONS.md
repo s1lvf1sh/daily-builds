@@ -294,3 +294,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - A mutation run found weak assertions: a tolerance too loose to see 571 versus 575, and a "gap" test whose speed was already excluded by another guard. Eleven of 13 first-run survivors needed one targeted test each; three were equivalent (clamps and small-window guards).
 - A layout check at 375 px found a wide table overflowing the page; wrap tables in an `overflow-x:auto` container up front.
 - Domain done: GPS tracks / elevation analysis. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; no real GPX file was available, so the first thing to try on a real file is the defaults.
+
+
+## 2026-12-18 (Meeting Window)
+- Same toolchain (Node 22, Python 3.13 with system `zoneinfo`, Playwright Chromium via `NODE_PATH=$(npm root -g)`). Python `zoneinfo` is a cheap independent oracle for browser `Intl` time zones (2,053 instants, including the minute around each clock change). Both read IANA data, so say it checks the code, not the data.
+- Time-zone intuition fails: I wrote two wrong expectations (Sydney and Los Angeles "never overlap", a Saturday level) and the engine was right both times. Work the example out by hand before asserting it.
+- Define an "event" the way a user would, then test that definition. My first rule merged two clock changes a week apart into one; the oracle agreed with it because I had written both. Look at real output for a known case (UK and US 2027 change dates) before trusting an oracle match.
+- A test oracle can use a stronger definition than the engine (every minute of a slot versus its first and last), which checks the shortcut instead of copying it. Nine of 56 mutants survived the first run; six died to boundary tests, three were equivalent.
+- Domain done: time zones / meeting scheduling. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; try something that works from a real file or a shared link another person fills in.

@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 18 Dec 2026 | [Meeting Window](builds/meeting-window/) | Add people and their time zones and see who is at work when, the best time for everyone (or the least bad one), and the dates when daylight saving moves your common window; checked against an independent Python zoneinfo oracle (2,053 instants, 300 scans, 100 change-date cases) and 53 of 56 engine mutants. | 2.9 |
 | 17 Dec 2026 | [Switchback](builds/switchback/) | Open a GPX file and see how much it really climbs: total ascent at a noise floor you choose, the curve of how that total depends on the floor, the real climbs with grades, and splits; checked against a Vincenty and zigzag oracle (1,904 cases), known-truth profiles and 41 of 41 engine mutants. | 2.8 |
 | 16 Dec 2026 | [Mould Roads](builds/mould-roads/) | Drop towns on a map and a slime-mould model grows the road network between them, around lakes you paint, with a trunk-bias slider and readouts for length and detours; checked against an independent Python oracle (400 cases, 8,434 growth steps), Dijkstra shortest paths and 59 of 59 engine mutants. | 2.8 |
 | 15 Dec 2026 | [Cogwise](builds/cogwise/) | Type a ratio and the gears you have and get the gear trains (one to three stages) whose tooth counts come closest, then watch the best one turn, meshed; checked against a brute-force Python oracle (600 cases) and 43 of 43 engine mutants. | 2.9 |
