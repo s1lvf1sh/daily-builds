@@ -436,6 +436,15 @@
       "url": "builds/meeting-window/",
       "rating": 2.9,
       "status": "complete"
+    },
+    {
+      "title": "Snipfold",
+      "slug": "snipfold",
+      "date": "2026-12-19",
+      "blurb": "Fold-and-cut paper snowflakes: click corners in a folded wedge (2 to 12 folds) and watch the sheet unfold, with a verdict on whether the paper falls into pieces, tinted piece by piece, and SVG and PNG export; checked against an independent Python image-union oracle (300 cases, 479,900 pixels) and 51 of 54 engine mutants.",
+      "url": "builds/snipfold/",
+      "rating": 2.7,
+      "status": "complete"
     }
   ]
 }

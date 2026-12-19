@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snipfold</title>
+<meta name="description" content="Cut shapes into a folded sheet of paper and watch it unfold into a snowflake, with a warning when the paper would fall apart.">
+<style>
+:root{--bg:#f4f1ea;--ink:#1d2430;--mute:#5d6676;--card:#fffdf8;--line:#d9d3c5;--paper:#fffdf8;--hole:#1f3a5f;--acc:#b4412f;--ok:#1f6f4a;--bad:#a8321f;--cut:#e9eef7}
+@media (prefers-color-scheme:dark){:root{--bg:#141922;--ink:#e8e6df;--mute:#9aa3b2;--card:#1d2431;--line:#323b4c;--paper:#f3efe4;--hole:#0c1626;--acc:#e07a63;--ok:#6fcf9b;--bad:#ff9a85;--cut:#26324a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2em 0 0}
+.sub{color:var(--mute);margin:.2em 0 1em;max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)} button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+label{color:var(--mute)}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.panes{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.card h2{font-size:.95rem;margin:0 0 6px;color:var(--mute);font-weight:600}
+canvas{width:100%;display:block;touch-action:none;border-radius:8px}
+#wedge{background:var(--cut);cursor:crosshair;aspect-ratio:1/1}
+#sheet{background:var(--cut);aspect-ratio:1/1}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:.95rem}
+.verdict{font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.hint{color:var(--mute);font-size:.9rem;margin-top:6px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Snipfold</h1>
+<p class="sub">Paper is folded into a wedge. Click in the left pane to snip a shape out of it; the right pane is the sheet unfolded. Snip too much and the paper falls to pieces, and Snipfold tells you.</p>
+<div class="bar">
+  <label for="n">Folds</label>
+  <select id="n" aria-label="Number of folds"></select>
+  <button id="undo" type="button">Undo</button>
+  <button id="clear" type="button">Clear</button>
+  <button id="surprise" type="button" class="primary">Surprise me</button>
+  <button id="svg" type="button">Save SVG</button>
+  <button id="png" type="button">Save PNG</button>
+  <button id="share" type="button">Copy link</button>
+</div>
+<div class="panes">
+  <div class="card"><h2>Folded paper: click to place corners</h2>
+    <canvas id="wedge" tabindex="0" aria-label="Folded wedge. Click to place the corners of a cut. Enter or double-click closes the shape; Escape cancels it."></canvas>
+    <div class="hint">Click the first corner again, or press Enter, to close a shape. Corners near a fold edge stick to it. Esc cancels a shape.</div>
+  </div>
+  <div class="card"><h2>Unfolded sheet</h2>
+    <canvas id="sheet" aria-label="Unfolded sheet of paper with the cuts mirrored around the centre"></canvas>
+    <div class="stats" role="status" aria-live="polite">
+      <span id="verdict" class="verdict"></span>
+      <span id="cutpct"></span>
+      <span id="shapes"></span>
+    </div>
+  </div>
+</div>
+<p id="msg" class="hint" role="status"></p>
+</div>
+<script src="src/snip.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

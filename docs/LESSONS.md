@@ -302,3 +302,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Define an "event" the way a user would, then test that definition. My first rule merged two clock changes a week apart into one; the oracle agreed with it because I had written both. Look at real output for a known case (UK and US 2027 change dates) before trusting an oracle match.
 - A test oracle can use a stronger definition than the engine (every minute of a slot versus its first and last), which checks the shortcut instead of copying it. Nine of 56 mutants survived the first run; six died to boundary tests, three were equivalent.
 - Domain done: time zones / meeting scheduling. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; try something that works from a real file or a shared link another person fills in.
+
+
+## 2026-12-19 (Snipfold)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Two formulations of one shape (fold the point back into the wedge versus unfold the polygon into all its images) make a cheap oracle for symmetry code, but they only agree while every input is clamped into the fundamental region; the clamp is part of the contract. Pure-Python ray casting over 300 cases of 1,600 pixels took 18 s.
+- Both first failures were my test polygons sitting outside the wedge, not engine bugs; give test inputs the same constraints as real input. Read the canvas's own alpha back and compare it with the engine; check symmetry on the canvas itself.
+- A key press after clicking a button goes to the button: focus the target canvas first. Ten of 54 mutants survived at first (boundary convention, default size, SVG attributes, number parsing); three were equivalent.
+- Domain done: paper cutting / dihedral symmetry toy. Score 2.7, Delight 2.5~, Use 1.5~. Next: still ask a person; after a run of analysis tools this was a toy, so try another open-ended thing to poke, with a real constraint (a physical limit, a puzzle goal), and keep Use in mind.
