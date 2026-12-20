@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recur</title>
+<meta name="description" content="Type a repeating-event rule (RRULE) and see the dates it makes, in plain English, on a calendar, with warnings for rules that silently skip months or miss your start date.">
+<style>
+:root{--bg:#f6f3ec;--ink:#1c2230;--mute:#5a6373;--card:#fffdf8;--line:#d8d2c4;--acc:#1f5f8b;--hit:#1f5f8b;--hitink:#fff;--warn:#8a4b00;--warnbg:#fff1d9;--bad:#a8321f;--today:#b4412f}
+@media (prefers-color-scheme:dark){:root{--bg:#131820;--ink:#e8e6df;--mute:#9aa3b2;--card:#1c2330;--line:#303a4b;--acc:#7fb7e0;--hit:#7fb7e0;--hitink:#0b1a28;--warn:#ffcf8a;--warnbg:#3a2a10;--bad:#ff9a85;--today:#e07a63}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2em 0 0}
+.sub{color:var(--mute);margin:.2em 0 1em;max-width:64ch}
+label{color:var(--mute);font-size:.9rem;display:block;margin-bottom:2px}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+input[type=text]{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:10px}
+.grow{flex:1 1 320px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.card h2{font-size:.95rem;margin:0 0 8px;color:var(--mute);font-weight:600}
+#english{font-size:1.15rem;font-weight:600}
+#error{color:var(--bad);font-weight:600}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:.85rem;padding:4px 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.cal{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:.8rem;color:var(--mute);font-weight:600;padding:2px}
+.cal td{height:40px;text-align:center;border:1px solid var(--line);font-size:.95rem;padding:0;position:relative}
+.cal td.out{color:var(--mute);opacity:.45}
+.cal td.hit{background:var(--hit);color:var(--hitink);font-weight:700;border-radius:8px}
+.cal td.start::after{content:"";position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--today)}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nav strong{flex:1;text-align:center}
+ol#dates{margin:0;padding-left:0;list-style:none;columns:2;column-gap:20px;font-variant-numeric:tabular-nums}
+@media (max-width:480px){ol#dates{columns:1}}
+ol#dates li{padding:1px 0}
+ol#dates li span{color:var(--mute);font-size:.85rem}
+.hint{color:var(--mute);font-size:.9rem}
+pre{margin:0;white-space:pre-wrap;word-break:break-all;font-size:.85rem}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Recur</h1>
+<p class="sub">Calendar apps repeat events with a rule such as <code>FREQ=MONTHLY;BYDAY=-1FR</code>. Type one, pick a start date, and see what it really does: the dates, a plain-English reading, and a warning when the rule skips months or never matches your start day.</p>
+
+<div class="card">
+  <div class="row">
+    <div class="grow"><label for="rule">Rule (RRULE)</label><input id="rule" type="text" spellcheck="false" autocomplete="off" value="FREQ=MONTHLY;BYDAY=-1FR"></div>
+    <div><label for="start">Start date</label><input id="start" type="date" value="2027-01-01"></div>
+  </div>
+  <div class="chips" id="presets" role="group" aria-label="Example rules"></div>
+</div>
+
+<div class="card" aria-live="polite">
+  <h2>What it means</h2>
+  <div id="error" hidden></div>
+  <div id="english"></div>
+  <div id="warnings"></div>
+</div>
+
+<div class="cols">
+  <div class="card"><h2>Calendar</h2>
+    <div class="nav"><button id="prev" type="button" aria-label="Previous month">&larr;</button><strong id="monthname" aria-live="polite"></strong><button id="next" type="button" aria-label="Next month">&rarr;</button></div>
+    <table class="cal" id="cal" aria-label="Month calendar with the repeat dates highlighted"></table>
+    <p class="hint" id="calhint"></p>
+  </div>
+  <div class="card"><h2 id="listtitle">Next dates</h2>
+    <ol id="dates"></ol>
+    <p class="hint" id="more"></p>
+    <div class="row" style="margin-top:8px"><div><label for="howmany">Show</label><select id="howmany"><option>12</option><option selected>24</option><option>60</option><option>100</option></select></div>
+    <button id="copyics" type="button">Copy as calendar entry</button><button id="copylink" type="button">Copy link</button><span class="hint" id="copied" role="status"></span></div>
+  </div>
+</div>
+<p class="hint">All-day events only: no times or time zones. Supports FREQ (daily to yearly), INTERVAL, COUNT, UNTIL, BYDAY (with numbers like 2TU and -1FR), BYMONTHDAY, BYMONTH, BYSETPOS and WKST. The rule and start date are kept in the page address.</p>
+</div>
+<script src="src/recur.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

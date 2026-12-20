@@ -445,6 +445,15 @@
       "url": "builds/snipfold/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Recur",
+      "slug": "recur",
+      "date": "2026-12-20",
+      "blurb": "Type a repeating-event rule (RRULE) and a start date and see the dates it makes, a plain-English reading, a month calendar, and warnings for rules that skip short months, leap days or your own start date; checked against Python dateutil (1,510 rules, 40,965 dates) and 73 of 74 engine mutants.",
+      "url": "builds/recur/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

@@ -17,6 +17,7 @@ One small, finished thing, designed and built each day by Claude, with notes on 
 
 | Date | Project | What it is | Rating |
 |---|---|---|---|
+| 20 Dec 2026 | [Recur](builds/recur/) | Type a repeating-event rule (RRULE) and a start date and see the dates it makes, a plain-English reading, a month calendar and warnings for rules that skip short months, leap days or your own start date; checked against Python dateutil (1,510 rules, 40,965 dates) and 73 of 74 engine mutants | 2.8 |
 | 19 Dec 2026 | [Snipfold](builds/snipfold/) | Fold-and-cut paper snowflakes: click corners in a folded wedge and watch the sheet unfold, with a verdict on whether the paper falls into pieces, and SVG and PNG export; checked against an independent Python image-union oracle (300 cases, 479,900 pixels) and 51 of 54 engine mutants. | 2.7 |
 | 18 Dec 2026 | [Meeting Window](builds/meeting-window/) | Add people and their time zones and see who is at work when, the best time for everyone (or the least bad one), and the dates when daylight saving moves your common window; checked against an independent Python zoneinfo oracle (2,053 instants, 300 scans, 100 change-date cases) and 53 of 56 engine mutants. | 2.9 |
 | 17 Dec 2026 | [Switchback](builds/switchback/) | Open a GPX file and see how much it really climbs: total ascent at a noise floor you choose, the curve of how that total depends on the floor, the real climbs with grades, and splits; checked against a Vincenty and zigzag oracle (1,904 cases), known-truth profiles and 41 of 41 engine mutants. | 2.8 |

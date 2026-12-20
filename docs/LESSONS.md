@@ -309,3 +309,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Both first failures were my test polygons sitting outside the wedge, not engine bugs; give test inputs the same constraints as real input. Read the canvas's own alpha back and compare it with the engine; check symmetry on the canvas itself.
 - A key press after clicking a button goes to the button: focus the target canvas first. Ten of 54 mutants survived at first (boundary convention, default size, SVG attributes, number parsing); three were equivalent.
 - Domain done: paper cutting / dihedral symmetry toy. Score 2.7, Delight 2.5~, Use 1.5~. Next: still ask a person; after a run of analysis tools this was a toy, so try another open-ended thing to poke, with a real constraint (a physical limit, a puzzle goal), and keep Use in mind.
+
+
+## 2026-12-20 (Recur)
+- Same toolchain (Node 22, Python 3.13 with `dateutil` 2.9, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A mature library (`dateutil.rrule`) is a real independent oracle, but not an infallible one: 128 of 1,510 first comparisons disagreed, all from two places where it departs from RFC 5545 (numbered and plain weekdays intersect instead of union; a weekly `BYSETPOS` first week starts at the start date). Decide which to follow, keep contested shapes out of the random cases, test them by hand, and say so in the rating.
+- Both first test failures were my own arithmetic again (weeks with a different week start; a count). Work the example out by hand first. Representing dates as plain day numbers removed every time-zone trap.
+- Seven of 74 mutants survived at first (pre-1970 weekdays, bounds on error checks, English for 11th to 13th); random cases cover happy paths, hand tests must cover edges. The oracle script takes about 3 minutes (impossible rules walk to 2200), so run it in the background.
+- Domain done: calendar recurrence rules (RRULE). Score 2.8, Delight 2~, Use 3~. Next: still ask a person; consider a paste-in-a-file mode for this tool, or a different domain with real user files.
