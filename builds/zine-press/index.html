@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zine Press</title>
+<meta name="description" content="Type your pages, and get print-ready sheets that fold into a stapled booklet, with the page order worked out for you.">
+<style id="pagesize">@page{size:A4 landscape;margin:0}</style>
+<style>
+:root{--bg:#f4efe6;--ink:#222;--mute:#625b50;--card:#fffdf8;--line:#d6cdbb;--acc:#a23b2a;--accink:#fff;--warn:#7a4a00;--warnbg:#fff0d4;--bad:#a8321f;--paper:#fff;--paperink:#1b1b1b}
+@media (prefers-color-scheme:dark){:root{--bg:#17150f;--ink:#ece6d8;--mute:#a79f8e;--card:#221f17;--line:#3b3628;--acc:#e58a77;--accink:#2a0e08;--warn:#ffd48a;--warnbg:#3b2b0e;--bad:#ff9d88}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.2em 0 0}.sub{color:var(--mute);margin:.2em 0 1em;max-width:66ch}
+label{color:var(--mute);font-size:.88rem;display:block;margin-bottom:2px}
+input,select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+textarea{width:100%;min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;resize:vertical}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.card h2{font-size:.95rem;margin:0 0 8px;color:var(--mute);font-weight:600}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:6px 0}
+#error{color:var(--bad);font-weight:600}
+#summary{font-size:1.1rem;font-weight:600}
+.hint{color:var(--mute);font-size:.88rem}
+.check{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:.95rem;margin:0}
+.check input{padding:0}
+.sheets{display:flex;flex-direction:column;gap:14px}
+.sheetwrap{overflow:hidden}
+.sheet{background:var(--paper);color:var(--paperink);display:grid;grid-template-columns:1fr 1fr;width:297mm;height:210mm;border:1px solid #bbb;position:relative;transform-origin:top left}
+.sheet[data-paper=letter]{width:279.4mm;height:215.9mm}
+.panel{position:relative;padding:14mm 13mm 16mm;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}
+.panel + .panel{border-left:1px dashed #c9c9c9}
+.panel .num{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:9pt;color:#555}
+.panel.blank{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f1f1f1 6px,#f1f1f1 12px)}
+.panel.over{outline:3px solid #d33;outline-offset:-3px}
+.tag{font:600 11px/1 system-ui;color:#fff;background:#555;padding:3px 6px;border-radius:4px;position:absolute;top:4px;left:4px;z-index:2}
+.cap{font-size:.9rem;color:var(--mute);margin:0 0 4px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+ol.order{margin:0;padding-left:1.4em;columns:2}
+#printarea{display:none}
+@media print{
+  body{background:#fff}
+  .wrap>*:not(#printarea){display:none!important}
+  .wrap{padding:0;max-width:none}
+  #printarea{display:block}
+  #printarea .sheet{transform:none!important;border:0;page-break-after:always;break-after:page;margin:0}
+  .panel+.panel{border-left:0}.panel.blank{background:none}.panel.over{outline:0}.tag{display:none}
+}
+@media (max-width:600px){ol.order{columns:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Zine Press</h1>
+<p class="sub">Type your pages, separating them with a line that says <code>---</code>. Zine Press works out which pages share a sheet and which way up, and gives you landscape sheets to print on both sides, fold and staple.</p>
+
+<div class="card">
+  <h2>Your pages</h2>
+  <label for="text">One page per block; a line holding only <code>---</code> starts the next page</label>
+  <textarea id="text" spellcheck="false"></textarea>
+  <div class="row">
+    <div><label for="mode">Source</label><select id="mode"><option value="text">My text</option><option value="count">Just the page order for N pages</option></select></div>
+    <div id="countbox" hidden><label for="count">Pages</label><input id="count" type="number" min="1" max="400" value="16" style="width:6em"></div>
+    <div><label for="binding">Reads</label><select id="binding"><option value="left">Left to right (spine on the left)</option><option value="right">Right to left (spine on the right)</option></select></div>
+    <div><label for="persig">Sheets per signature</label><select id="persig"><option value="0">All in one nest</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="8">8</option></select></div>
+    <div><label for="paper">Paper</label><select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></div>
+    <div><label for="fs">Text size</label><select id="fs"><option value="9">9 pt</option><option value="11">11 pt</option><option value="12" selected>12 pt</option><option value="14">14 pt</option><option value="18">18 pt</option></select></div>
+  </div>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="keepback"> Keep the last page as the back cover (blanks go before it)</label>
+    <label class="check"><input type="checkbox" id="nums" checked> Print page numbers</label>
+  </div>
+</div>
+
+<div class="card" aria-live="polite">
+  <h2>The plan</h2>
+  <div id="error" hidden></div>
+  <div id="summary"></div>
+  <div id="warnings"></div>
+  <div class="row"><button id="print" class="primary" type="button">Print</button><button id="copy" type="button">Copy the page order</button><span class="hint" id="copied" role="status"></span></div>
+  <p class="hint" id="howto"></p>
+</div>
+
+<div class="card">
+  <h2 id="sheettitle">Sheets</h2>
+  <div class="sheets" id="sheets"></div>
+</div>
+<p class="hint">Print on both sides, flipping on the <b>short edge</b>, at 100% (no "fit to page"). Then stack the sheets in order, fold the stack in half and staple the fold. Printer, paper and browser were not tried by the author; do a one-sheet test first. Everything runs in your browser; nothing is uploaded.</p>
+<div id="printarea" aria-hidden="true"></div>
+</div>
+<script src="src/press.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

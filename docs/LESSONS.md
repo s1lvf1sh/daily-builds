@@ -316,3 +316,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Both first test failures were my own arithmetic again (weeks with a different week start; a count). Work the example out by hand first. Representing dates as plain day numbers removed every time-zone trap.
 - Seven of 74 mutants survived at first (pre-1970 weekdays, bounds on error checks, English for 11th to 13th); random cases cover happy paths, hand tests must cover edges. The oracle script takes about 3 minutes (impossible rules walk to 2200), so run it in the background.
 - Domain done: calendar recurrence rules (RRULE). Score 2.8, Delight 2~, Use 3~. Next: still ask a person; consider a paste-in-a-file mode for this tool, or a different domain with real user files.
+
+
+## 2026-12-21 (Zine Press)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy; no printer). A physical model (nest folded sheets, read the leaves in order) is a cheap independent oracle for ordering formulas, but it is still my model: my first draft was wrong for right-bound books and the engine was right. Say it checks the code against my reading of paper.
+- Print output is testable without a printer: `emulateMedia({ media: 'print' })` to check visibility and page breaks, and `page.pdf({ preferCSSPageSize: true })` to count pages and read the MediaBox. A hidden element has `offsetWidth` 0, so measure the visible copy.
+- Seven of 39 mutants survived at first, all in fields only the page reads (side counts, binding, signature numbers) and in rare input forms; list what the UI consumes and assert each field.
+- Domain done: booklet imposition / printing. Score 2.8, Delight 2.5~, Use 3~. Next: still ask a person; something with a real file in (PDF, image, CSV) would raise Use, if it can be done without a dependency.

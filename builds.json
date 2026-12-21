@@ -454,6 +454,15 @@
       "url": "builds/recur/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Zine Press",
+      "slug": "zine-press",
+      "date": "2026-12-21",
+      "blurb": "Type your pages (a line of --- between them) and get landscape sheets to print on both sides, fold and staple, with the page order, blanks and signatures worked out, right-to-left books and a kept back cover; checked against an independent physical-fold model in Python (1,400 booklets, 86,512 panels), a real PDF render and 39 of 39 engine mutants.",
+      "url": "builds/zine-press/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }
