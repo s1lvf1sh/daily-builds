@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism Path</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #090b16; color: #e6e9f7; }
+  main { max-width: 680px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: .02em; }
+  h1 span { color: #ffd36b; }
+  .sub { color: #98a0c4; margin: 2px 0 14px; }
+  #wrap { width: 100%; }
+  canvas { display: block; border-radius: 10px; border: 1px solid #252b4a; touch-action: manipulation; cursor: pointer; outline: none; }
+  canvas:focus-visible { border-color: #8ab4ff; }
+  .stats { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 4px; color: #98a0c4; }
+  .stats b { color: #ffd36b; font-weight: 600; }
+  #status { min-height: 3em; margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: #11152a; }
+  #status.win { background: #123324; color: #b5f5d2; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
+  button, input { font: inherit; color: inherit; background: #1a2040; border: 1px solid #323a66; border-radius: 8px; padding: 7px 12px; min-height: 40px; }
+  button { cursor: pointer; } button:hover { background: #232b55; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #8ab4ff; }
+  input { width: 140px; }
+  details { margin-top: 18px; color: #b6bde0; } summary { cursor: pointer; }
+  .key i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prism <span>Path</span></h1>
+  <p class="sub" id="title">Level</p>
+  <div id="wrap"><canvas id="board" tabindex="0" role="application" aria-label="Puzzle board"></canvas></div>
+  <div class="stats"><span>Mirrors <b id="used"></b></span><span>Rings lit <b id="lit"></b></span><span id="streak"></span></div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div class="row">
+    <button id="reset">Clear mirrors</button><button id="hint">Hint</button><button id="show">Show solution</button><button id="copy">Copy link</button>
+  </div>
+  <div class="row">
+    <button id="daily">Today's level</button><button id="rand">Random level</button>
+    <label for="seed">Level number</label><input id="seed" type="number" min="1" step="1"><button id="go">Go</button>
+  </div>
+  <details open>
+    <summary>How to play</summary>
+    <p>The orange lamp fires a beam. Light every ring. Click a dark square to place a mirror, again to turn it the other way, again to take it away. You have exactly as many mirrors as the puzzle needs: no spare, and every level is solved by the built-in solver, which proves that one fewer cannot work.</p>
+    <p>Beams stop at walls, at the edge and at the lamp. A dashed blue piece is a <b>half mirror</b>: the beam carries on <i>and</i> bounces off it. Keyboard: arrow keys move, Space turns a mirror, Backspace clears.</p>
+    <p>Each date has its own level. The same level number is the same puzzle for everyone.</p>
+  </details>
+</main>
+<script src="src/prism.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

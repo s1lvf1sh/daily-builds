@@ -463,6 +463,15 @@
       "url": "builds/zine-press/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Prism Path",
+      "slug": "prism-path",
+      "date": "2026-12-22",
+      "blurb": "A laser-and-mirror puzzle with a new level each day: place just enough mirrors to light every ring, with the mirror count proved to be the true minimum; checked against an independent Python oracle (600 boards, 250 brute-force solver cases), a real browser and 37 engine mutants.",
+      "url": "builds/prism-path/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

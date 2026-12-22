@@ -323,3 +323,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Print output is testable without a printer: `emulateMedia({ media: 'print' })` to check visibility and page breaks, and `page.pdf({ preferCSSPageSize: true })` to count pages and read the MediaBox. A hidden element has `offsetWidth` 0, so measure the visible copy.
 - Seven of 39 mutants survived at first, all in fields only the page reads (side counts, binding, signature numbers) and in rare input forms; list what the UI consumes and assert each field.
 - Domain done: booklet imposition / printing. Score 2.8, Delight 2.5~, Use 3~. Next: still ask a person; something with a real file in (PDF, image, CSV) would raise Use, if it can be done without a dependency.
+
+
+## 2026-12-22 (Prism Path)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A fixed-point sweep over all (cell, direction) states is a cheap oracle for a depth-first beam trace, and brute force over every placement checks a pruned solver (which only places on lit cells).
+- Seeded generators shared by link or date must not use `sort(() => random() - 0.5)`: Node and Chromium gave different levels for one seed. Only the end-to-end browser test caught it; pin a few golden outputs.
+- Random "hidden solutions" rarely form a working chain; build them by walking the beam (3 of 30 seeds worked, then 60 of 60).
+- Mutation runs of about 37 mutants took 6 to 10 minutes because some mutants run to a timeout; start in the background early. After replacing a test, rerun the whole mutant set, not just the survivor.
+- Domain done: laser and mirror puzzle with a daily seed. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; a game that is actually played is the only way to move Delight and Use.
