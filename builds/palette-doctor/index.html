@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette Doctor</title>
+<style>
+  :root { color-scheme: light; --ink: #1d2433; --mute: #5b6478; --line: #d8dce6; --bg: #f6f7fa; --card: #fff; --acc: #1b5fd1; --bad: #b3261e; --good: #17653a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 14px 48px; }
+  h1 { margin: 0; font-size: 1.5rem; } h1 span { color: var(--acc); }
+  .sub { color: var(--mute); margin: 2px 0 14px; }
+  textarea { width: 100%; min-height: 76px; font: 15px/1.4 ui-monospace, monospace; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; background: var(--card); color: var(--ink); }
+  button, input, select { font: inherit; color: inherit; background: var(--card); border: 1px solid #b9bfce; border-radius: 8px; padding: 6px 12px; min-height: 40px; }
+  button { cursor: pointer; } button:hover { background: #eef1f8; } button.primary { background: var(--acc); color: #fff; border-color: var(--acc); } button.primary:hover { background: #164fb0; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  .row label { color: var(--mute); }
+  input[type=number] { width: 72px; } input[type=range] { padding: 0; min-height: 0; width: 160px; }
+  #err { color: var(--bad); min-height: 1.4em; margin: 2px 0; font-size: .92rem; }
+  #status { margin: 10px 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+  #status.ok { border-color: #9fd3b5; background: #eaf7ef; color: var(--good); } #status.bad { border-color: #e6aaa6; background: #fdeeed; color: var(--bad); }
+  .scroll { overflow-x: auto; }
+  table.sw { border-collapse: separate; border-spacing: 3px; margin: 6px 0; }
+  table.sw th { font-weight: 500; font-size: .8rem; color: var(--mute); text-align: left; padding-right: 6px; white-space: nowrap; }
+  table.sw th.col { text-align: center; font-family: ui-monospace, monospace; }
+  td.cell { width: 74px; height: 52px; border-radius: 6px; text-align: center; font-size: .78rem; vertical-align: middle; border: 1px solid rgba(0,0,0,.12); }
+  td.cell span { display: inline-block; padding: 0 4px; }
+  .lock { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: .75rem; font-weight: 400; }
+  .lock input { min-height: 0; width: 16px; height: 16px; padding: 0; }
+  h2 { font-size: 1.05rem; margin: 20px 0 6px; }
+  ul.pairs { list-style: none; margin: 0; padding: 0; }
+  ul.pairs li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; margin: 4px 0; background: var(--card); }
+  ul.pairs li.bad { border-color: #e6aaa6; }
+  .chip { display: inline-block; width: 30px; height: 30px; border-radius: 6px; border: 1px solid rgba(0,0,0,.2); flex: none; }
+  .pairs .txt { flex: 1; font-size: .92rem; } .pairs b { font-variant-numeric: tabular-nums; }
+  details { margin-top: 20px; color: #3a4357; } summary { cursor: pointer; }
+  .small { color: var(--mute); font-size: .88rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Palette <span>Doctor</span></h1>
+  <p class="sub">Paste the colours of a chart or a design. See which pairs people with colour-blindness cannot tell apart, and fix them with the smallest change.</p>
+  <label for="input" class="small">Colours, as hex codes (<code>#e41a1c</code> or <code>#e41</code>), separated by spaces, commas or lines</label>
+  <textarea id="input" spellcheck="false" aria-describedby="err"></textarea>
+  <div id="err" role="alert"></div>
+  <div class="row">
+    <label for="thr">Smallest gap allowed</label><input id="thr" type="range" min="3" max="25" step="1" value="10"><b id="thrv">10</b>
+    <button class="primary" id="repair">Repair the palette</button><button id="undo" disabled>Undo</button>
+  </div>
+  <div class="row">
+    <label for="gn">Or make</label><input id="gn" type="number" min="1" max="12" value="5"><label for="gbg">colours for a</label>
+    <select id="gbg"><option value="light">white</option><option value="dark">dark</option></select><label for="gbg">background</label>
+    <button id="gen">Make a palette</button><button id="copy">Copy link</button>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <h2>How each colour looks</h2>
+  <div class="scroll"><table class="sw" id="sw"></table></div>
+  <p class="small">Tick a box to keep that colour exactly as it is when repairing. The number in a swatch is its contrast against its best text colour (4.5 or more is the usual minimum for text).</p>
+  <h2>Pairs, closest first</h2>
+  <ul class="pairs" id="pairs"></ul>
+  <details>
+    <summary>How it works, and what it does not know</summary>
+    <p>Each colour is run through a model of red-blind (protan), green-blind (deutan) and blue-blind (tritan) vision (Machado, Oliveira and Fernandes, 2009, full severity) and every pair is measured with CIEDE2000, a colour-difference formula. About 2 is the smallest difference an eye can see side by side; the default limit of 10 is my rule of thumb for "tell apart at a glance in a chart", not a standard. Change it with the slider.</p>
+    <p>Repair moves only the colours in failing pairs, by a small search over 13,824 colours, favouring the smallest move. It can fail when there is too little room: it then says so. This models complete colour blindness of three types. It is not a medical test, ignores partial deficiency, and was never checked with a person who has colour-blindness.</p>
+  </details>
+</main>
+<script src="src/palette.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

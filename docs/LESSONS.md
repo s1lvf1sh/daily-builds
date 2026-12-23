@@ -331,3 +331,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Random "hidden solutions" rarely form a working chain; build them by walking the beam (3 of 30 seeds worked, then 60 of 60).
 - Mutation runs of about 37 mutants took 6 to 10 minutes because some mutants run to a timeout; start in the background early. After replacing a test, rerun the whole mutant set, not just the survivor.
 - Domain done: laser and mirror puzzle with a daily seed. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; a game that is actually played is the only way to move Delight and Use.
+
+
+## 2026-12-23 (Palette Doctor)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A formula with published test data (CIEDE2000, Sharma 2005) is the best oracle: it matched on the first run. The vision matrices were the exception: re-typing them in Python checks nothing, so say so.
+- Mutation found four real gaps in a suite that looked complete (a helper only used internally, a gap exactly at the limit, a default argument, an optional input). A 50-mutant run took about 25 minutes because mutants that break search code run to a timeout; start it early and do not edit the tests while it runs.
+- Several of my first expectations were guesses (what protan red looks like, what the generator controls); work the value out or print it before asserting.
+- Domain done: colour accessibility. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; consider a tool that takes a real file (image or CSV) to raise Use.

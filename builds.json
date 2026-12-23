@@ -342,7 +342,7 @@
       "title": "Error Budget",
       "slug": "error-budget",
       "date": "2026-12-08",
-      "blurb": "Type your measurements with their uncertainties and a formula: get the answer with a correctly rounded ±, a ranking of which measurement to improve first, and a simulation that warns when the simple rule fails; checked against an independent Python oracle (complex-step derivatives, Decimal rounding, its own Monte Carlo) and 34 of 34 engine mutants.",
+      "blurb": "Type your measurements with their uncertainties and a formula: get the answer with a correctly rounded \u00b1, a ranking of which measurement to improve first, and a simulation that warns when the simple rule fails; checked against an independent Python oracle (complex-step derivatives, Decimal rounding, its own Monte Carlo) and 34 of 34 engine mutants.",
       "url": "builds/error-budget/",
       "rating": 2.7,
       "status": "complete"
@@ -471,6 +471,15 @@
       "blurb": "A laser-and-mirror puzzle with a new level each day: place just enough mirrors to light every ring, with the mirror count proved to be the true minimum; checked against an independent Python oracle (600 boards, 250 brute-force solver cases), a real browser and 37 engine mutants.",
       "url": "builds/prism-path/",
       "rating": 2.8,
+      "status": "complete"
+    },
+    {
+      "title": "Palette Doctor",
+      "slug": "palette-doctor",
+      "date": "2026-12-23",
+      "blurb": "Paste a chart's colours and see which pairs people with red, green or blue colour-blindness cannot tell apart, then repair the palette by moving as few colours as little as possible, or generate a new one; checked against published CIEDE2000 test data, an independent Python oracle (400 Lab pairs, 150 palettes, 30 repairs), a real browser and 48 of 50 engine mutants.",
+      "url": "builds/palette-doctor/",
+      "rating": 2.9,
       "status": "complete"
     }
   ]
