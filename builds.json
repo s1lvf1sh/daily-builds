@@ -481,6 +481,15 @@
       "url": "builds/palette-doctor/",
       "rating": 2.9,
       "status": "complete"
+    },
+    {
+      "title": "Truss Yard",
+      "slug": "truss-yard",
+      "date": "2026-12-24",
+      "blurb": "Build a bridge across a gorge from steel bars and watch a truck cross it: every bar shows whether it is pulled or pushed, overloaded bars flash red, folding frames are ringed, and Auto-size finds the thinnest bars that hold; checked against an independent Python oracle (400 designs, 9,688 bar forces, 450 edit cases), a real browser and 73 of 75 engine mutants.",
+      "url": "builds/truss-yard/",
+      "rating": 3.0,
+      "status": "complete"
     }
   ]
 }

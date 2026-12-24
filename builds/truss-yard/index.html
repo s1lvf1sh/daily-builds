@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truss Yard</title>
+<style>
+  :root { color-scheme: dark; --ten: #5aa9ff; --com: #ff7468; --ok: #7fe3a6; --bad: #ff5d5d; --mute: #98a3b8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #0e1219; color: #e7ecf5; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px 12px 48px; }
+  h1 { margin: 0; font-size: 1.5rem; } h1 span { color: #ffc857; }
+  .sub { color: var(--mute); margin: 2px 0 12px; }
+  canvas { display: block; width: 100%; border-radius: 10px; border: 1px solid #28324a; touch-action: none; outline: none; background: #141b28; }
+  canvas:focus-visible { border-color: #8ab4ff; box-shadow: 0 0 0 2px #8ab4ff55; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+  button, select, input[type=number], textarea { font: inherit; color: inherit; background: #1b2436; border: 1px solid #36435f; border-radius: 8px; padding: 6px 11px; min-height: 40px; }
+  button { cursor: pointer; } button:hover { background: #243049; }
+  button[aria-pressed=true] { background: #2c4a7a; border-color: #5b8fd6; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #8ab4ff; }
+  label { color: var(--mute); display: inline-flex; gap: 6px; align-items: center; }
+  input[type=range] { width: 160px; }
+  input[type=number] { width: 86px; }
+  #status { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #172033; min-height: 3.2em; }
+  #status.pass { background: #12301f; color: #c5f5d6; } #status.fail { background: #3a1a1c; color: #ffd0cc; } #status.warn { background: #3a3014; color: #ffe6a8; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--mute); margin: 6px 0; }
+  .stats b { color: #ffc857; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; } th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid #263148; }
+  th:first-child, td:first-child { text-align: left; }
+  tr.over td { color: #ff9a92; }
+  details { margin-top: 14px; color: #b9c4da; } summary { cursor: pointer; }
+  textarea { width: 100%; min-height: 80px; font: .85rem ui-monospace, monospace; }
+  .key i { display: inline-block; width: 22px; height: 4px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+  @media (max-width: 560px) { input[type=range] { width: 110px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Truss <span>Yard</span></h1>
+  <p class="sub">Build a bridge across a 12 m gorge from steel bars. A truck will cross it. See which bars pull, which push, and which give way.</p>
+
+  <canvas id="cv" width="1120" height="880" tabindex="0" role="application"
+    aria-label="Bridge editor, a grid of 13 by 10 points. Arrow keys move the cursor, Enter places a joint or finishes a bar, Delete removes, Escape cancels."></canvas>
+
+  <div class="bar" role="toolbar" aria-label="Tools">
+    <button id="mBuild" aria-pressed="true" title="Click a point for a joint. Drag from one joint to another, or click two joints, for a bar. Adding a joint on a bar splits it.">Build</button>
+    <button id="mSize" aria-pressed="false" title="Click a bar to change its thickness">Thickness</button>
+    <button id="mErase" aria-pressed="false" title="Click a joint or a bar to remove it">Erase</button>
+    <label>New bar <select id="size" aria-label="Thickness of new bars"></select></label>
+    <button id="undo">Undo</button>
+    <button id="auto" title="Give every bar the thinnest size that carries its worst load">Auto-size</button>
+  </div>
+  <div class="bar">
+    <label>Truck <select id="truck"><option value="60">60 kN</option><option value="100" selected>100 kN</option><option value="150">150 kN</option></select></label>
+    <label>Position <input id="pos" type="range" min="0" max="0" value="0" aria-label="Truck position"></label>
+    <button id="play">Drive across</button>
+    <label><input id="sw" type="checkbox" checked> bars have weight</label>
+    <label>Budget <input id="budget" type="number" min="0" step="10" value="400"></label>
+  </div>
+  <div class="bar"><span style="color:var(--mute)">Examples</span>
+    <button data-ex="warren">Warren</button><button data-ex="pratt">Pratt</button><button data-ex="box">Box (no diagonals)</button><button id="clear">Clear</button>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="stats" id="stats"></div>
+  <p class="key"><i style="background:var(--ten)"></i>pulled (tension) <i style="background:var(--com);margin-left:14px"></i>pushed (compression) <i style="background:var(--bad);margin-left:14px"></i>overloaded &middot; thicker line = thicker bar &middot; faint ghost = how far it bends, magnified</p>
+  <table id="tbl" aria-label="The five most stressed bars"></table>
+
+  <details><summary>Save, load and share</summary>
+    <p><button id="share">Copy link to this bridge</button> <span id="shareMsg" aria-live="polite"></span></p>
+    <textarea id="json" aria-label="Bridge as JSON" spellcheck="false"></textarea>
+    <p><button id="load">Load from the box</button> <span id="loadMsg" aria-live="polite"></span></p>
+  </details>
+  <details><summary>How it works, and what it does not do</summary>
+    <p>Bars are pinned together at joints and carry only push or pull. The page solves every joint for a 100 kN truck (or the weight you choose) standing on each deck joint in turn, using the direct stiffness method, and keeps the worst push and worst pull for every bar.
+    A bar fails in tension at 250 MPa yield or, when pushed, by Euler buckling (pinned ends, a slender tube). Bars have weight. The truck is a single point load on a joint, and a deck panel is a bar along the road (at most 4 m long).
+    Not modelled: bending in joints, wind, fatigue, a safety factor, welds and bolts, or a truck between joints. This is a teaching model, not an engineering check. Never build a real bridge from it.</p>
+  </details>
+</main>
+<script src="src/truss.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

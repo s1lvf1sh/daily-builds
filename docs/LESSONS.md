@@ -338,3 +338,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Mutation found four real gaps in a suite that looked complete (a helper only used internally, a gap exactly at the limit, a default argument, an optional input). A 50-mutant run took about 25 minutes because mutants that break search code run to a timeout; start it early and do not edit the tests while it runs.
 - Several of my first expectations were guesses (what protan red looks like, what the generator controls); work the value out or print it before asserting.
 - Domain done: colour accessibility. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; consider a tool that takes a real file (image or CSV) to raise Use.
+
+
+## 2026-12-24 (Truss Yard)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Two methods that share no structure (stiffness in floats, against 50-digit decimals plus exact tension coefficients) and an energy identity (virtual work) check a structural solver without any library. The first oracle run found a real sign bug that my hand examples missed because none had a load on a support.
+- Uniform random inputs make mostly degenerate cases (1 of 400 designs analysable). Grow random designs the way the real object grows, and print the coverage (analysed, mechanisms, passes) so thin categories are visible; only 5 redundant designs came out, which I said in the rating.
+- A mutation script must run the unmutated tests first: one run reported 75 of 75 while a test of mine was failing. Mutants also show dead code (two rules an earlier rule already covers); delete it rather than keep a survivor.
+- A game-like, poke-able page is where Delight might move, but it is still screenshot-only here. Domain done: structural statics / bridge builder. Score 3.0, Delight 3~, Use 2.5~. Next: still ask a person; consider daily seeded challenges or a build that takes a user file.
