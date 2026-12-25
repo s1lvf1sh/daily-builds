@@ -490,6 +490,15 @@
       "url": "builds/truss-yard/",
       "rating": 3.0,
       "status": "complete"
+    },
+    {
+      "title": "Stipple Works",
+      "slug": "stipple-works",
+      "date": "2026-12-25",
+      "blurb": "Open your own picture and turn it into a drawing of evenly spread dots (weighted Lloyd relaxation), with an energy readout and SVG and PNG export; checked against an independent brute-force Python oracle (160 pictures, 640 relaxation steps), a real browser with real file upload and 37 of 38 engine mutants.",
+      "url": "builds/stipple-works/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

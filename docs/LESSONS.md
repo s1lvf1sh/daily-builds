@@ -345,3 +345,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Uniform random inputs make mostly degenerate cases (1 of 400 designs analysable). Grow random designs the way the real object grows, and print the coverage (analysed, mechanisms, passes) so thin categories are visible; only 5 redundant designs came out, which I said in the rating.
 - A mutation script must run the unmutated tests first: one run reported 75 of 75 while a test of mine was failing. Mutants also show dead code (two rules an earlier rule already covers); delete it rather than keep a survivor.
 - A game-like, poke-able page is where Delight might move, but it is still screenshot-only here. Domain done: structural statics / bridge builder. Score 3.0, Delight 3~, Use 2.5~. Next: still ask a person; consider daily seeded challenges or a build that takes a user file.
+
+
+## 2026-12-25 (Stipple Works)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A discrete pixel-grid algorithm with an explicit tie rule is exactly checkable by brute force; force ties by giving the oracle integer-coordinate inputs.
+- Node and Chromium differ in the last bit of some maths (probably `Math.hypot`), which a nearest-neighbour rule amplifies after a few steps. Compare the first step tightly and later steps loosely, and say so.
+- Real file input is testable: `setInputFiles` with a PNG written by a small Python script (zlib and struct, no PIL), plus `DataTransfer` for a drop, plus `download.saveAs` to read exports back.
+- Mutation run of 38 took about 2 minutes (no search-code timeouts this time). One survivor was equivalent (a tighter, slower bound).
+- Domain done: image stippling. Score 2.8, Delight 2.5~, Use 3~. Next: still ask a person; avoid another well-known algorithm wrapper (Originality 2).

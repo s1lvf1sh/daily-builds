@@ -1,0 +1,14 @@
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = fileURLToPath(new URL('..', import.meta.url));
+const srv = createServer((q, r) => { const p = q.url.split('?')[0]; const f = join(root, p === '/' ? 'index.html' : p); try { r.writeHead(200, { 'content-type': extname(f) === '.js' ? 'text/javascript' : 'text/html' }); r.end(readFileSync(f)); } catch { r.writeHead(404); r.end(); } }).listen(0);
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1100, height: 760 }, deviceScaleFactor: 2 });
+await pg.goto(`http://127.0.0.1:${srv.address().port}/`);
+await pg.fill('#n', '2500'); await pg.dispatchEvent('#n', 'input');
+await pg.click('#run'); await pg.waitForFunction(() => document.getElementById('run').textContent === 'Relax', null, { timeout: 90000 });
+await pg.screenshot({ path: join(root, 'screenshot.png') });
+await b.close(); srv.close();
