@@ -16,7 +16,7 @@ tags: [ai-project]
 
 # Meeting Window
 
-> Add people and their time zones and see who is at work when, the best time for everyone, and the dates when daylight saving shifts your common window.
+> Add people and their time zones and see who is at work when, the best time for everyone, and the dates when daylight saving shifts your common window. **Note: this largely repeats [[Overlap]] (11 Nov 2026), which already did team time-zone planning; see the Origin note.**
 
 > [!QUOTE] The brief
 > Choose, build, verify, document, rate and publish one new project (the daily playbook). No other brief.
@@ -56,6 +56,6 @@ The people and hours are stored in the page address, so a link shares the setup.
 
 ## Rating
 
-**2.9 / 5** on the [[AI Project Rating Scale]] (confidence: medium, first rated 2026-12-18). Scores, evidence and the biggest gap go in [[AI Project Ratings]].
+**2.8 / 5** on the [[AI Project Rating Scale]] (confidence: medium, first rated 2026-12-18 as 2.9, corrected to 2.8 the same week because it repeats [[Overlap]]). Scores, evidence and the biggest gap go in [[AI Project Ratings]].
 
 Related: [[AI Projects MOC]] · [[AI Project Documentation Standard]]

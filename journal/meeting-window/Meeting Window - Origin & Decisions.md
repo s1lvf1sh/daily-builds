@@ -13,6 +13,10 @@ tags: [ai-project, decisions]
 
 The playbook asks for one small, finished, original, static, checkable thing. The recent builds were mostly simulators and file tools; Use has been the weakest axis, and the lessons say to try something someone would open weekly.
 
+## Correction: this repeats an earlier build
+
+I did not search `builds/` and `journal/` before choosing, and the folder `overlap` was in the listing I ran. [[Overlap]] (11 Nov 2026) is a team time-zone planner: zones, working hours and days, windows where everyone is at work, exact across daylight saving, a ranked compromise when nobody overlaps, a shareable link, and a minute-by-minute Python `zoneinfo` oracle. Meeting Window repeats that. What Meeting Window adds is a dated list of the clock changes that alter the common window and a three-level colouring of each person's day. Overlap has things Meeting Window lacks (per-person working days, shifts past midnight, a multi-week view). The honest verdict is that this is a variation, not a new project, and its Originality was re-scored from 2.5 to 1.5. The choice reasoning below was written without that check and should be read with this in mind.
+
 ## How the idea was chosen
 
 - **A weekly need.** Anyone with colleagues in several zones schedules across them repeatedly. That favours Use.

@@ -61,7 +61,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-15 | Cogwise | 2.5 | 3.5 | 3.5 | 2.5~ | 3~ | 2.5 | **2.9** | 4.0 | medium |
 | 2026-12-16 | Mould Roads | 3 | 3.5 | 3.5 | 2.5~ | 1.5~ | 3 | **2.8** | 4.0 | medium |
 | 2026-12-17 | Switchback | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 2.5 | **2.8** | 4.0 | medium |
-| 2026-12-18 | Meeting Window | 2.5 | 3.5 | 3.5 | 2.5~ | 3~ | 2.5 | **2.9** | 4.0 | medium |
+| 2026-12-18 | Meeting Window | 2.5 | 3.5 | 3.5 | 2.5~ | 3~ | 1.5 | **2.8** | 4.0 | medium |
 | 2026-12-19 | Snipfold | 2.5 | 3.5 | 3.5 | 2.5~ | 1.5~ | 2.5 | **2.7** | 4.0 | medium |
 | 2026-12-20 | Recur | 2.5 | 3.5 | 3.5 | 2~ | 3~ | 2.5 | **2.8** | 4.0 | medium |
 | 2026-12-21 | Zine Press | 2.5 | 3.5 | 3.5 | 2.5~ | 3~ | 2 | **2.8** | 4.0 | medium |
@@ -390,10 +390,10 @@ Each row below is a **new dated entry**; the original rating stays above and is 
 **Scores:** Ambition 2.5 (a parser, a filter, a zigzag, climb detection and an interactive page, all known techniques), Craft 3.5, Proof 3.5, Delight 2.5~ (clean and readable, but a data tool; screenshot-based), Use 2.5~ (runners and walkers do ask what their ascent really is, but nobody has loaded a real file), Originality 2.5 (GPX analysers are common; showing the total as a function of the noise floor is the one fresh idea). Mean 2.83, shown as 2.8; cap 4.0.
 **Biggest gap:** it has never seen a real recorded track, so the defaults (50 m smoothing, 3 m floor, 25 m minimum climb) are untested guesses, and no person has used it.
 
-### Meeting Window: 2.9 (2026-12-18)
-**Verdict:** A time-zone meeting finder whose offsets, per-slot levels, best windows and daylight-saving change dates are checked against an independent Python zoneinfo oracle and a real browser, but never used by a person or compared with another planner.
+### Meeting Window: 2.8 (2026-12-18)
+**Verdict:** A near-repeat of Overlap: a time-zone meeting finder whose offsets, per-slot levels, best windows and daylight-saving change dates are checked against an independent Python zoneinfo oracle and a real browser, but never used by a person or compared with another planner.
 **Evidence:** 20 Node tests pass: 2,053 instants in 46 zones (including the minute either side of every 2026-2027 clock change) agree with Python on offset, local minute and weekday; 300 random scans agree on every slot level (the oracle checks every minute of a slot, the engine only its first and last) and on the best runs; 100 random cases x 120 days agree on which dates a clock change alters the common window (53 events). Hand-checked cases: London and New York overlap 3 h, 4 h in the weeks when only New York has changed, and the four change Mondays of 2027. 53 of 56 engine mutants killed (47 on the first run; tests added; three judged equivalent, reasons in the Build Log). 25 checks in headless Chromium pass (editing, bad input, share link in another zone, hostile hash, 375 px, no console errors); I read the desktop and phone screenshots. Proof is 3.5, not 4: the oracle uses the same IANA rules as the browser, so it checks the code and not the tz data, and the work-hours rule is mine, so it is not independently defined.
-**Scores:** Ambition 2.5 (offsets, a day scan, a ranking and a DST event detector; known ideas), Craft 3.5, Proof 3.5, Delight 2.5~ (clean and readable, a utility; screenshot-based), Use 3~ (a real weekly need for anyone with distributed colleagues, but never tried by one), Originality 2.5 (planners are common; the dated warnings about the weeks when the overlap shifts are the one less common part). Mean 2.92, shown as 2.9; cap 4.0.
+**Scores:** Ambition 2.5 (offsets, a day scan, a ranking and a DST event detector; known ideas), Craft 3.5, Proof 3.5, Delight 2.5~ (clean and readable, a utility; screenshot-based), Use 3~ (a real weekly need for anyone with distributed colleagues, but never tried by one), Originality 1.5 (corrected after review: it largely repeats the earlier build Overlap, 2026-11-11, which already does time-zone planning exact across daylight saving, with compromise ranking and a shareable link; the only additions are a dated list of clock-change effects and a three-level colouring). Mean 2.75, shown as 2.8 (half rounds up); cap 4.0. First rated 2.9 with Originality 2.5, before I had opened Overlap.
 **Biggest gap:** no person who schedules across zones has used it, so whether the fixed rules (2 h shoulder, weekends off, no lunch or holidays) fit real working lives is unknown.
 
 ### Snipfold: 2.7 (2026-12-19)

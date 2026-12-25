@@ -432,9 +432,9 @@
       "title": "Meeting Window",
       "slug": "meeting-window",
       "date": "2026-12-18",
-      "blurb": "Add people and their time zones and see who is at work when, the best time for everyone (or the least bad one, naming who suffers), and the dates when daylight saving shifts your common window; checked against an independent Python zoneinfo oracle (2,053 instants, 300 scans, 100 change-date cases) and 53 of 56 engine mutants.",
+      "blurb": "A near-repeat of Overlap (11 Nov 2026) with one addition: add people and time zones, see who is at work when, the best time for everyone, and the dates when daylight saving moves your common window; checked against an independent Python zoneinfo oracle and 53 of 56 engine mutants.",
       "url": "builds/meeting-window/",
-      "rating": 2.9,
+      "rating": 2.8,
       "status": "complete"
     },
     {

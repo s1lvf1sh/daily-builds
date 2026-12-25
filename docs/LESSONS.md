@@ -301,7 +301,8 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Time-zone intuition fails: I wrote two wrong expectations (Sydney and Los Angeles "never overlap", a Saturday level) and the engine was right both times. Work the example out by hand before asserting it.
 - Define an "event" the way a user would, then test that definition. My first rule merged two clock changes a week apart into one; the oracle agreed with it because I had written both. Look at real output for a known case (UK and US 2027 change dates) before trusting an oracle match.
 - A test oracle can use a stronger definition than the engine (every minute of a slot versus its first and last), which checks the shortcut instead of copying it. Nine of 56 mutants survived the first run; six died to boundary tests, three were equivalent.
-- Domain done: time zones / meeting scheduling. Score 2.9, Delight 2.5~, Use 3~. Next: still ask a person; try something that works from a real file or a shared link another person fills in.
+- **Mistake: I repeated a build.** Meeting Window duplicated Overlap (11 Nov 2026, team time-zone planner, DST-exact, Python zoneinfo oracle). I had listed `builds/` but never opened the likely match. Before choosing, grep `builds/*/README.md` and `journal/` for the main nouns of the idea (here: time zone, meeting, overlap, DST), read any hit, and write the comparison into the Origin note. Rating corrected from 2.9 to 2.8 (Originality 1.5).
+- Domain done: time zones / meeting scheduling (again; first done as Overlap). Score 2.8, Delight 2.5~, Use 3~. Next: still ask a person; try something that works from a real file or a shared link another person fills in.
 
 
 ## 2026-12-19 (Snipfold)

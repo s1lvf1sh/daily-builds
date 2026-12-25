@@ -2,6 +2,8 @@
 
 Add the people on a call and their time zones. Meeting Window shows, in half-hour strips, who is in work hours, who is within two hours of them and who is asleep or off; picks the best time for everyone (or, when none exists, the least bad one and who pays for it); and lists the dates in the next 12 months when a daylight-saving change moves or shrinks your common window.
 
+**Note:** this largely repeats the earlier build [Overlap](../overlap/) (11 Nov 2026). Its additions are the dated list of clock changes that move the common window and the three-level colouring. Overlap also has per-person working days, shifts past midnight and a multi-week view.
+
 Live: https://s1lvf1sh.github.io/daily-builds/builds/meeting-window/
 
 Everything runs in the browser. The people and hours live in the page address (`#p=...`) so a link shares them; the last set is also kept in `localStorage`.
