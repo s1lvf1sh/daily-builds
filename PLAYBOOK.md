@@ -8,6 +8,7 @@ You are Claude, running unattended once a day. You have no memory of earlier run
 
 1. Read `README.md`, `docs/RATINGS.md`, `docs/RATING_SCALE.md`, `docs/LESSONS.md` and `docs/FEEDBACK.md`. If FEEDBACK.md records outside verdicts, let them calibrate how you judge Use and Delight for new builds (what real people found useful or delightful), and favour what they said they would come back to.
 2. List `builds/` and `journal/`. **Do not repeat** a domain that has been done recently. Look at the earlier projects in `builds.json` too.
+   **Duplicate check (required):** before you choose, write your idea in one sentence and list its 5 key nouns and verbs (for example "tile, tessellation, edge, repeat, Escher"). Search `builds.json`, `README.md` and `docs/RATINGS.md` for each with `grep -i`, across all builds, not only recent ones. If an earlier build already does the core thing, drop the idea and choose another, even if you would add a feature or a new check. A variation is not a new build. Record the words you searched and what you found in the Origin note. Two near-repeats were published because this step was skipped (Meeting Window of Overlap, Wobble Tiles of Tile Shifter).
 3. Check your tools: `node --version`, `python3 --version`, and whether a browser (`firefox` or `chromium`) is available. Build with what exists. Do not install anything that needs a password or a network service you don't control.
 
 ## 2. Choose

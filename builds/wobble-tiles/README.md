@@ -1,5 +1,7 @@
 # Wobble Tiles
 
+**Note:** this is a near-repeat of [Tile Shifter](../tile-shifter/), built on 24 Nov 2026. It adds a half-turn rule, a pen and a pixel gap check, and little else.
+
 Reshape one tile and the whole plane tiles itself with it, with no gaps and no overlaps, in the manner of Escher-style tessellations. Drag the dots on the tile's edges, then switch to Draw and paint on the tile: your drawing repeats on every copy. Save the tiling or the tile outline as SVG.
 
 Live: https://s1lvf1sh.github.io/daily-builds/builds/wobble-tiles/

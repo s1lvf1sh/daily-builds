@@ -11,6 +11,8 @@ tags: [ai-project, value]
 
 ## Honest value
 
+This largely repeats [[Tile Shifter]]; see the correction in [[Wobble Tiles - Origin & Decisions]]. The two could be merged.
+
 A toy and teaching aid: it shows why Escher-style tiles fit (matching edges, area equals cell) and lets you make a pattern to save as SVG for printing, cutting or wallpaper. Nobody has tried it. Tile editors exist, so Originality is modest; the always-visible fit check, the three rules in one page and the twin-dot display are the fresher parts.
 
 ## Limitations

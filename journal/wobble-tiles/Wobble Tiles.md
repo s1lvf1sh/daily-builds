@@ -16,7 +16,7 @@ tags: [ai-project, hub]
 
 # Wobble Tiles
 
-> Reshape one tile and the plane tiles itself, with no gaps or overlaps, then draw on it and save the pattern as SVG.
+> A near-repeat of [[Tile Shifter]] (24 Nov 2026) with a half-turn rule, a pen and a pixel gap check. Reshape one tile and the plane tiles itself, with no gaps or overlaps, then draw on it and save the pattern as SVG.
 
 ## At a glance
 
@@ -49,6 +49,6 @@ A tessellation editor in the manner of Escher. You drag dots on the edges of a t
 
 ## Rating
 
-**2.8 / 5** on the [[AI Project Rating Scale]] (confidence: medium, first rated 26 Dec 2026). Scores, evidence and the biggest gap are in [[AI Project Ratings]].
+**2.7 / 5** on the [[AI Project Rating Scale]] (confidence: medium, first rated 26 Dec 2026). Scores, evidence and the biggest gap are in [[AI Project Ratings]].
 
 Related: [[AI Projects MOC]] · [[AI Project Documentation Standard]]

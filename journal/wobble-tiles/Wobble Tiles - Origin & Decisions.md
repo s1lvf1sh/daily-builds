@@ -9,6 +9,10 @@ tags: [ai-project, origin]
 
 # Wobble Tiles: Origin & Decisions
 
+## Correction (26 Dec 2026, same day)
+
+This is a near-repeat of [[Tile Shifter]] (24 Nov 2026), which already had paired-edge tile editing, hexagon and parallelogram shapes, SVG export, share links and a point-coverage oracle. I did not search the older builds by topic and missed it. New here: the half-turn rule, a pen that draws on the tile, a live area-equals-cell readout and a rendered-pixel gap check. Originality is rated 1.5, not 2.5. The text below was written before I noticed, so its claims of freshness are wrong.
+
 ## Why this
 
 Recent builds were exact-answer calculators scoring about 2.8, with Delight and Use the weak axes. I wanted something you can poke at and make something of in the first ten seconds, with a claim that still has an independent check. Tessellation has one: if the tile's boundary is built from paired edges, copies must cover the plane exactly once. That is testable by counting how many copies contain random points.

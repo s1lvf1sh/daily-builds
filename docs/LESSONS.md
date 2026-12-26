@@ -361,4 +361,5 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Draw a saved SVG onto a canvas in the page and count background pixels: a real-browser gap check; add a control with copies removed so it can fail.
 - Hand-worked expectations were wrong three times (sample counts, a colour value, a string the SVG legitimately contains). Derive indices before writing pairing tests or they pass vacuously.
 - Mutation run of 54 took about 2.5 minutes; 9 survivors were equivalent or redundant (strict orientation, even-odd parity, zero matrix entries); reason before adding tests.
-- Domain done: tessellation / tile editor. Score 2.8, Delight 2.5~, Use 2~. Next: still ask a person; a poke-able toy is not yet proven more delightful than a tool.
+- CORRECTION: this was a near-repeat of Tile Shifter (24 Nov 2026) and is re-rated 2.7 (Originality 1.5). I listed `builds/` but never searched it by topic. Grep `builds.json` and `README.md` for the idea's key words before choosing; see PLAYBOOK section 1.
+- Domain done: tessellation / tile editor (second time). Score 2.7, Delight 2.5~, Use 2~. Next: still ask a person; a poke-able toy is not yet proven more delightful than a tool.
