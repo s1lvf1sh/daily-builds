@@ -354,3 +354,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Real file input is testable: `setInputFiles` with a PNG written by a small Python script (zlib and struct, no PIL), plus `DataTransfer` for a drop, plus `download.saveAs` to read exports back.
 - Mutation run of 38 took about 2 minutes (no search-code timeouts this time). One survivor was equivalent (a tighter, slower bound).
 - Domain done: image stippling. Score 2.8, Delight 2.5~, Use 3~. Next: still ask a person; avoid another well-known algorithm wrapper (Originality 2).
+
+
+## 2026-12-26 (Wobble Tiles)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). A geometric "covers the plane exactly once" claim is checkable by counting copies that contain random points, with an oracle that never calls the engine's placement code. It also showed a self-crossing tile can pass a coverage sample, so keep a separate crossing test.
+- Draw a saved SVG onto a canvas in the page and count background pixels: a real-browser gap check; add a control with copies removed so it can fail.
+- Hand-worked expectations were wrong three times (sample counts, a colour value, a string the SVG legitimately contains). Derive indices before writing pairing tests or they pass vacuously.
+- Mutation run of 54 took about 2.5 minutes; 9 survivors were equivalent or redundant (strict orientation, even-odd parity, zero matrix entries); reason before adding tests.
+- Domain done: tessellation / tile editor. Score 2.8, Delight 2.5~, Use 2~. Next: still ask a person; a poke-able toy is not yet proven more delightful than a tool.

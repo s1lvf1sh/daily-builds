@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wobble Tiles</title>
+<style>
+  :root { --paper:#fbf7ee; --ink:#1b1b1f; --mute:#6b6a72; --line:#ddd6c6; --accent:#b2452f; --good:#2c6e49; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui, sans-serif; background:#f1ecdf; color:var(--ink); }
+  header { padding:16px 20px 4px; max-width:1200px; margin:auto; }
+  h1 { margin:0; font:600 26px Georgia, serif; }
+  header p { margin:4px 0 0; color:var(--mute); max-width:70ch; }
+  main { max-width:1200px; margin:auto; padding:10px 20px 40px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:16px; }
+  @media (max-width:860px){ main { grid-template-columns:minmax(0,1fr); } }
+  .card { background:#fffdf7; border:1px solid var(--line); border-radius:8px; padding:10px 12px; min-width:0; }
+  .card h2 { font:600 12px system-ui; text-transform:uppercase; letter-spacing:.08em; color:var(--mute); margin:0 0 6px; }
+  svg { display:block; width:100%; height:auto; background:var(--paper); border-radius:4px; touch-action:none; }
+  #ed { aspect-ratio:1; cursor:default; } #ed.draw { cursor:crosshair; } #tiling { aspect-ratio:1; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  button, select { font:inherit; font-size:14px; padding:5px 10px; border:1px solid #bdb29a; background:#fff; border-radius:6px; cursor:pointer; color:var(--ink); }
+  button:hover { background:#f6efdc; } button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #2a6fdb; outline-offset:2px; }
+  .sw { width:26px; height:26px; padding:0; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #8a8372; }
+  .sw[aria-pressed=true] { box-shadow:0 0 0 3px var(--ink); }
+  label { font-size:14px; display:inline-flex; gap:6px; align-items:center; }
+  #status { font-size:14px; margin-top:8px; } #status.ok { color:var(--good); } #status.bad { color:var(--accent); font-weight:600; }
+  .hint { font-size:13px; color:var(--mute); margin-top:4px; }
+  .handle { cursor:grab; } .handle:focus-visible { outline:none; stroke:#2a6fdb; stroke-width:3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wobble Tiles</h1>
+  <p>Reshape one tile and the whole plane tiles itself with it, with no gaps and no overlaps. Drag the dots on the tile's edges, then switch to Draw and paint a creature, a pattern, anything: it repeats on every copy.</p>
+</header>
+<main>
+  <section class="card" aria-label="Tile editor">
+    <h2>The tile</h2>
+    <svg id="ed" role="img" aria-label="Tile editor: drag the dots to reshape the tile"></svg>
+    <div id="status" aria-live="polite"></div>
+    <div class="hint" id="rule"></div>
+    <div class="row" role="group" aria-label="Tiling type">
+      <button data-type="para" aria-pressed="true">Parallelogram</button>
+      <button data-type="hex" aria-pressed="false">Hexagon</button>
+      <button data-type="half" aria-pressed="false">Half-turn</button>
+    </div>
+    <div class="row">
+      <button id="mode" aria-pressed="false">Mode: reshape</button>
+      <button id="shuffle">Shuffle shape</button>
+      <label>Wobble <input id="amt" type="range" min="0.2" max="2.5" step="0.1" value="1"></label>
+      <button id="reset">Straight edges</button>
+    </div>
+    <div class="row" id="pens" role="group" aria-label="Pen colour"></div>
+    <div class="row">
+      <label>Pen width <input id="pw" type="range" min="1" max="12" step="1" value="4"></label>
+      <button id="undo">Undo stroke</button><button id="clear">Clear drawing</button>
+    </div>
+  </section>
+  <section class="card" aria-label="Tiling">
+    <h2>The plane</h2>
+    <svg id="tiling" role="img" aria-label="The tile repeated across the plane"></svg>
+    <div class="row">
+      <label>Fill <input id="fill" type="color" value="#d9b779"></label>
+      <label>Shading <select id="tint"><option value="none">One colour</option><option value="2" selected>Two tones</option><option value="3">Three tones</option></select></label>
+      <label><input id="outl" type="checkbox" checked> Outlines</label>
+      <label>Tiles across <input id="across" type="range" min="2" max="7" step="1" value="4"></label>
+    </div>
+    <div class="row">
+      <button id="saveTiling">Save tiling (SVG)</button><button id="saveTile">Save tile outline (SVG)</button><button id="link">Copy link</button>
+    </div>
+    <div class="hint" id="note"></div>
+  </section>
+</main>
+<script type="module" src="src/ui.js"></script>
+</body>
+</html>
