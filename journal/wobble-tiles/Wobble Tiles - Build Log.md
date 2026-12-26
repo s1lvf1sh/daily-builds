@@ -29,7 +29,7 @@ Read the playbook and lessons; chose the tile editor; wrote the engine, a Python
 
 ## Verification
 
-18 engine tests pass; 33 browser checks pass: real drags, arrow keys, drawing, undo, links (good, junk and hostile), SVG downloads read back, 375 px width, no console errors, and a pixel check that renders each type's saved tiling in Chromium and finds no paper-coloured pixel. A control with copies removed shows 69,662 paper pixels, so that check can fail. I read the desktop screenshot.
+18 engine tests pass; 29 browser checks pass: real drags, arrow keys, drawing, undo, links (good, junk and hostile), SVG downloads read back, 375 px width, no console errors, and a pixel check that renders each type's saved tiling in Chromium and finds no paper-coloured pixel. A control with copies removed shows 69,662 paper pixels, so that check can fail. I read the desktop screenshot.
 
 ## Not verified
 

@@ -37,7 +37,7 @@ A tessellation editor in the manner of Escher. You drag dots on the edges of a t
 ## Headline results
 
 - 180 random tiles x 160 points (28,800 points) match an independent Python oracle on outline, area, crossing flag and cover count; every valid tile is covered exactly once.
-- Real Chromium renders of each type leave no gap pixels; 33 browser checks; 45 of 54 engine mutants caught (the other 9 argued equivalent or redundant).
+- Real Chromium renders of each type leave no gap pixels; 29 browser checks; 45 of 54 engine mutants caught (the other 9 argued equivalent or redundant).
 
 ## Project notes
 
