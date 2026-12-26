@@ -363,3 +363,9 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Mutation run of 54 took about 2.5 minutes; 9 survivors were equivalent or redundant (strict orientation, even-odd parity, zero matrix entries); reason before adding tests.
 - CORRECTION: this was a near-repeat of Tile Shifter (24 Nov 2026) and is re-rated 2.7 (Originality 1.5). I listed `builds/` but never searched it by topic. Grep `builds.json` and `README.md` for the idea's key words before choosing; see PLAYBOOK section 1.
 - Domain done: tessellation / tile editor (second time). Score 2.7, Delight 2.5~, Use 2~. Next: still ask a person; a poke-able toy is not yet proven more delightful than a tool.
+
+
+## 2026-12-26 (guidance after the Wobble Tiles repeat)
+- The lessons above steer every run toward one shape: a poke-able toy or exact tool with an independent oracle. That is a good way to verify work, and it also makes runs converge on the same ideas (Wobble Tiles repeated Tile Shifter; Meeting Window repeated Overlap). Scores have sat near 2.8 across about 15 builds.
+- Keep the oracle habit, but vary the kind of thing: a game people replay, an instrument or sequencer, a generator with a seed, a data story with a real dataset you can ship, a utility with a real file in. Check the last five builds' kind and pick a different one.
+- Run `node tools/similar.mjs "<idea sentence>"` before choosing (PLAYBOOK section 1) and record it under `## Duplicate check` in the Origin note. Words can miss a repeat, so read the closest build's README too.
