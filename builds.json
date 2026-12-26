@@ -47,15 +47,6 @@
       "repo": "https://github.com/s1lvf1sh/rewind",
       "date": "2026-11-02",
       "rating": 3.8
-    },
-    {
-      "title": "Wobble Tiles",
-      "slug": "wobble-tiles",
-      "date": "2026-12-26",
-      "blurb": "Reshape one tile by dragging dots on its edges and the whole plane tiles itself with no gaps or overlaps (slide, hexagon and half-turn rules), draw on the tile, save SVG; checked against an independent Python oracle (180 tiles, 28,800 coverage points), real Chromium pixel renders and 45 of 54 engine mutants.",
-      "url": "builds/wobble-tiles/",
-      "rating": 2.8,
-      "status": "complete"
     }
   ],
   "daily": [
@@ -507,6 +498,15 @@
       "blurb": "Open your own picture and turn it into a drawing of evenly spread dots (weighted Lloyd relaxation), with an energy readout and SVG and PNG export; checked against an independent brute-force Python oracle (160 pictures, 640 relaxation steps), a real browser with real file upload and 37 of 38 engine mutants.",
       "url": "builds/stipple-works/",
       "rating": 2.8,
+      "status": "complete"
+    },
+    {
+      "title": "Wobble Tiles",
+      "slug": "wobble-tiles",
+      "date": "2026-12-26",
+      "blurb": "A near-repeat of Tile Shifter: reshape one tile by dragging edge dots and the plane re-tiles with no gaps; adds a half-turn rule, a pen and SVG export; checked against an independent Python oracle (180 tiles, 28,800 coverage points), real Chromium pixel renders and 45 of 54 engine mutants.",
+      "url": "builds/wobble-tiles/",
+      "rating": 2.7,
       "status": "complete"
     }
   ]
