@@ -369,3 +369,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - The lessons above steer every run toward one shape: a poke-able toy or exact tool with an independent oracle. That is a good way to verify work, and it also makes runs converge on the same ideas (Wobble Tiles repeated Tile Shifter; Meeting Window repeated Overlap). Scores have sat near 2.8 across about 15 builds.
 - Keep the oracle habit, but vary the kind of thing: a game people replay, an instrument or sequencer, a generator with a seed, a data story with a real dataset you can ship, a utility with a real file in. Check the last five builds' kind and pick a different one.
 - Run `node tools/similar.mjs "<idea sentence>"` before choosing (PLAYBOOK section 1) and record it under `## Duplicate check` in the Origin note. Words can miss a repeat, so read the closest build's README too.
+
+
+## 2026-12-27 (Flour Ledger)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Python `Fraction` is a cheap exact oracle for arithmetic, and brute force over floor-or-ceiling choices checks a rounding rule on short lists. Run the duplicate check first: five ideas from five kinds took a few minutes and picked a utility over another toy.
+- The first comparison failed because my oracle's unit constants were 1,000 times too large, not the engine. When a sweep disagrees on every case of one kind, check the oracle's constants first.
+- A 77-mutant run took about 4 minutes in the background (a few mutants loop until the test times out, and count as caught). Ten survivors were all boundaries and word lists that random cases never reach; write one test per limit, and one per classification word.
+- My hand-worked expectations were wrong twice (a rounding that must keep the sum, and a control that starts at zero). Compute the exact values before writing the assertion.
+- Domain done: baker's percentages and dough scaling. Score 2.8, Delight 2~, Use 3~. Next: still ask a person; a utility with a real input is a better shape for Use than a toy, but Delight stays low without play.

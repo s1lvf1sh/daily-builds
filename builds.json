@@ -508,6 +508,15 @@
       "url": "builds/wobble-tiles/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Flour Ledger",
+      "slug": "flour-ledger",
+      "date": "2026-12-27",
+      "blurb": "Write a dough as baker's percentages and get a gram cook sheet whose lists add up exactly, with a preferment or starter split, pasted recipes in g, kg, oz or lb, and mixing-water temperature; checked against an exact-fraction Python oracle (600 formulas, 6,593 amounts, 1,814 brute-force rounding checks, 300 recipes), a real browser and 77 of 77 engine mutants.",
+      "url": "builds/flour-ledger/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }
