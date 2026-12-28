@@ -342,7 +342,7 @@
       "title": "Error Budget",
       "slug": "error-budget",
       "date": "2026-12-08",
-      "blurb": "Type your measurements with their uncertainties and a formula: get the answer with a correctly rounded \u00b1, a ranking of which measurement to improve first, and a simulation that warns when the simple rule fails; checked against an independent Python oracle (complex-step derivatives, Decimal rounding, its own Monte Carlo) and 34 of 34 engine mutants.",
+      "blurb": "Type your measurements with their uncertainties and a formula: get the answer with a correctly rounded ±, a ranking of which measurement to improve first, and a simulation that warns when the simple rule fails; checked against an independent Python oracle (complex-step derivatives, Decimal rounding, its own Monte Carlo) and 34 of 34 engine mutants.",
       "url": "builds/error-budget/",
       "rating": 2.7,
       "status": "complete"
@@ -516,6 +516,15 @@
       "blurb": "Write a dough as baker's percentages and get a gram cook sheet whose lists add up exactly, with a preferment or starter split, pasted recipes in g, kg, oz or lb, and mixing-water temperature; checked against an exact-fraction Python oracle (600 formulas, 6,593 amounts, 1,814 brute-force rounding checks, 300 recipes), a real browser and 77 of 77 engine mutants.",
       "url": "builds/flour-ledger/",
       "rating": 2.8,
+      "status": "complete"
+    },
+    {
+      "title": "Liars' Lodge",
+      "slug": "liars-lodge",
+      "date": "2026-12-28",
+      "blurb": "A knights-and-knaves deduction game: each guest at the table makes one statement and you decide who always lies, with every puzzle proved to have exactly one answer, hints that give a reason, a daily puzzle and shareable numbers; checked against an independent Python oracle that parses the English wording (600 puzzles, 12,000 hint and mark checks), a real browser and 30 of 37 engine mutants.",
+      "url": "builds/liars-lodge/",
+      "rating": 2.7,
       "status": "complete"
     }
   ]

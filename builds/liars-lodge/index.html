@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liars' Lodge</title>
+<style>
+:root{--bg:#1d1a24;--panel:#2a2634;--ink:#f2ecdf;--dim:#b3aabf;--knight:#7cc4a0;--knave:#e0866b;--line:#443d52;--gold:#e8c46a}
+@media (prefers-color-scheme: light){:root{--bg:#f6f1e6;--panel:#fffaf0;--ink:#2a2230;--dim:#6b6275;--knight:#1f7a55;--knave:#b8452a;--line:#d9cfba;--gold:#9a6b00}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Georgia,'Times New Roman',serif}
+main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:30px;margin:6px 0 2px;letter-spacing:.5px}
+.sub{color:var(--dim);margin:0 0 14px}
+.rules{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.rules b.k{color:var(--knight)}.rules b.n{color:var(--knave)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)} button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input{width:110px;cursor:text}
+.seats{display:grid;gap:10px}
+.seat{display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.seat.k{border-color:var(--knight)}.seat.n{border-color:var(--knave)}.seat.bad{box-shadow:0 0 0 3px #d33 inset}.seat.hl{box-shadow:0 0 0 3px var(--gold)}
+.face{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line)}
+.seat.k .face{border-color:var(--knight)}.seat.n .face{border-color:var(--knave)}
+.name{font-weight:bold;font-size:18px}.say{font-style:italic}
+.say::before{content:'\201C'}.say::after{content:'\201D'}
+.choose{display:flex;gap:6px}
+.choose button{min-width:76px}
+.choose button[aria-pressed=true].kk{background:var(--knight);color:#10281d;border-color:var(--knight);font-weight:bold}
+.choose button[aria-pressed=true].nn{background:var(--knave);color:#2e0f06;border-color:var(--knave);font-weight:bold}
+#msg{min-height:3.2em;padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+#msg.win{border-color:var(--gold);color:var(--gold);font-weight:bold}
+.meta{color:var(--dim);font-size:14px;margin-top:10px}
+@media (max-width:520px){.seat{grid-template-columns:48px 1fr}.choose{grid-column:1/-1}.choose button{flex:1}.face{width:46px;height:46px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Liars' Lodge</h1>
+<p class="sub">Everyone at the table speaks once. Who is lying?</p>
+<div class="rules"><b class="k">Knights</b> always tell the truth. <b class="n">Knaves</b> always lie. Mark every guest as a knight or a knave so that all the statements fit. There is exactly one way that works.</div>
+<div class="bar">
+  <label>Level <select id="level"></select></label>
+  <label>Puzzle <input id="seed" inputmode="numeric" aria-label="Puzzle number"></label>
+  <button id="go">Go</button><button id="daily">Today's</button><button id="rand">Random</button>
+</div>
+<div id="seats" class="seats" role="group" aria-label="Guests"></div>
+<div class="bar">
+  <button id="hint">Hint</button><button id="check">Check my marks</button><button id="clear">Clear</button>
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+<p class="meta" id="meta"></p>
+</main>
+<script src="src/lodge.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

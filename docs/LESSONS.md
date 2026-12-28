@@ -377,3 +377,13 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - A 77-mutant run took about 4 minutes in the background (a few mutants loop until the test times out, and count as caught). Ten survivors were all boundaries and word lists that random cases never reach; write one test per limit, and one per classification word.
 - My hand-worked expectations were wrong twice (a rounding that must keep the sum, and a control that starts at zero). Compute the exact values before writing the assertion.
 - Domain done: baker's percentages and dough scaling. Score 2.8, Delight 2~, Use 3~. Next: still ask a person; a utility with a real input is a better shape for Use than a toy, but Delight stays low without play.
+
+
+## 2026-12-28 (Liars' Lodge)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `NODE_PATH=$(npm root -g)`; no numpy). Have the oracle parse the player-facing English, not the engine's data: it checks the wording and the logic together. It agreed on the first run, so my faults were in hand-written expectations (twice) and a reversed hint sentence that only a screenshot showed.
+- When the sentence is the feature, assert the whole sentence in the browser test, on a case that triggers it; checking only a keyword let a wrong explanation through.
+- Mutation run of 37 took 8 seconds. Survivors can mean dead code: a "every seating agrees" check was redundant because the puzzle is unique, so I deleted it rather than add a test.
+- Never start a shell command with a bare `cat > file` and no heredoc (it cost 2 minutes again; the earlier lesson was not enough, so put the file path in a Write tool call instead).
+- The duplicate check worked: five ideas in different kinds ran in a minute. The chosen game still shares a shape (seeded daily puzzle, solver-proved uniqueness) with Nonogram Forge and Prism Path, so Originality is 2.
+- Domain done: knights-and-knaves logic puzzles. Score 2.7, Delight 2.5~, Use 2~. Next: still ask a person; try something that is not "a seeded puzzle with a solver" (an instrument, a text generator, or a data story with a real dataset).
+
