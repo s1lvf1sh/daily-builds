@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bytebeat Bench</title>
+<style>
+  :root { --bg:#14161a; --panel:#1d2026; --line:#323744; --ink:#e8eaf0; --dim:#9aa3b5; --acc:#ffb347; --acc2:#6cc3ff; --bad:#ff7a7a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 1.5rem; margin: 0 0 2px; }
+  p.sub { margin: 0 0 14px; color: var(--dim); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  label { color: var(--dim); font-size: .85rem; display:block; margin-bottom: 3px; }
+  textarea { width:100%; min-height: 84px; background:#0e1013; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:10px; font: 17px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+  textarea:focus-visible, select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+  #err { min-height: 1.4em; color: var(--bad); font: 14px ui-monospace, Menlo, monospace; white-space: pre; overflow-x:auto; }
+  #err.ok { color: var(--dim); }
+  .row { display:flex; flex-wrap:wrap; gap: 12px; align-items:flex-end; }
+  select, button { background:#2a2f3a; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:7px 12px; font: inherit; cursor:pointer; }
+  button.primary { background: var(--acc); color:#201400; border-color: var(--acc); font-weight: 650; min-width: 96px; }
+  button:hover { filter: brightness(1.15); }
+  .knobs { display:grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .knob input { width:100%; }
+  .knob span { color: var(--acc2); font-family: ui-monospace, monospace; }
+  .scopes { display:grid; grid-template-columns: 1fr 276px; gap: 12px; align-items: start; }
+  canvas { width:100%; background:#0e1013; border:1px solid var(--line); border-radius:6px; display:block; image-rendering: pixelated; }
+  #scope { height: 150px; image-rendering: auto; }
+  #pic { aspect-ratio: 1 / 1; }
+  h2 { font-size: .95rem; margin: 0 0 6px; color: var(--dim); font-weight: 600; }
+  .help { color: var(--dim); font-size: .9rem; }
+  .help code { color: var(--ink); background:#0e1013; padding: 1px 5px; border-radius: 4px; }
+  .help ul { margin: 6px 0 0; padding-left: 20px; }
+  #status { color: var(--dim); font-size: .9rem; margin-left: auto; }
+  @media (max-width: 700px) { .scopes { grid-template-columns: 1fr; } .knobs { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bytebeat Bench</h1>
+  <p class="sub">Type one line of arithmetic in <code>t</code> (the sample number) and hear it. Four knobs, a scope, a picture of the numbers, and WAV export.</p>
+
+  <div class="panel">
+    <label for="formula">Formula (try changing a number)</label>
+    <textarea id="formula" spellcheck="false" autocomplete="off" aria-describedby="err"></textarea>
+    <div id="err" class="ok" role="status" aria-live="polite"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="play" class="primary" type="button">Play</button>
+      <div><label for="preset">Examples</label><select id="preset"></select></div>
+      <div><label for="mode">Output</label>
+        <select id="mode"><option value="byte">Byte (0 to 255)</option><option value="float">Float (-1 to 1)</option></select></div>
+      <div><label for="rate">Sample rate</label>
+        <select id="rate"><option>8000</option><option>11025</option><option>22050</option><option>32000</option><option>44100</option></select></div>
+      <div><label>&nbsp;</label><button id="wav" type="button">Download WAV</button></div>
+      <div><label>&nbsp;</label><button id="share" type="button">Copy link</button></div>
+      <span id="status" role="status"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="knobs">
+      <div class="knob"><label for="kA">A <span id="vA">0</span></label><input id="kA" type="range" min="0" max="100" value="0"></div>
+      <div class="knob"><label for="kB">B <span id="vB">0</span></label><input id="kB" type="range" min="0" max="100" value="0"></div>
+      <div class="knob"><label for="kC">C <span id="vC">0</span></label><input id="kC" type="range" min="0" max="100" value="0"></div>
+      <div class="knob"><label for="kD">D <span id="vD">0</span></label><input id="kD" type="range" min="0" max="100" value="0"></div>
+    </div>
+  </div>
+
+  <div class="scopes">
+    <div class="panel"><h2>Scope: the next 1,200 samples</h2><canvas id="scope" width="1200" height="150" aria-label="Waveform near the playhead"></canvas></div>
+    <div class="panel"><h2>Picture: 256 samples per row</h2><canvas id="pic" width="256" height="256" aria-label="The first 65,536 samples drawn as grey pixels, 256 per row"></canvas></div>
+  </div>
+
+  <div class="panel help">
+    <strong>What you can write</strong>
+    <ul>
+      <li><code>t</code> counts samples from 0. Numbers, <code>+ - * / %</code>, <code>** &amp; | ^ ~ &lt;&lt; &gt;&gt; &gt;&gt;&gt;</code>, comparisons, <code>&amp;&amp; || !</code>, <code>? :</code>, brackets and commas.</li>
+      <li>Variables <code>a</code> to <code>z</code> (not <code>t</code>) start at 0 and keep their value from one sample to the next: <code>a+=t&amp;7, a</code>. Knobs <code>A B C D</code> are 0 to 100.</li>
+      <li>Functions: <code>sin cos tan asin acos atan atan2 abs floor ceil round trunc sqrt exp log sign pow min max</code>; constants <code>PI E</code>.</li>
+      <li><strong>Byte</strong> output keeps the whole-number part of the answer modulo 256, so 128 is silence. <strong>Float</strong> output wants -1 to 1 and clips beyond it.</li>
+      <li>The tab loops the first few seconds (up to 16 s, about 400,000 samples). Numbers work like JavaScript's, so division is not whole-number division: write <code>floor(t/3)</code> or <code>(t/3)|0</code> when you want that.</li>
+    </ul>
+  </div>
+</main>
+
+<script type="module">
+import { render, parse, FormulaError, PRESETS, loopSamples, wavBytes } from './src/engine.js';
+
+const $ = (id) => document.getElementById(id);
+const el = { f: $('formula'), err: $('err'), play: $('play'), preset: $('preset'), mode: $('mode'), rate: $('rate'),
+  wav: $('wav'), share: $('share'), status: $('status'), scope: $('scope'), pic: $('pic') };
+const knobEls = { A: $('kA'), B: $('kB'), C: $('kC'), D: $('kD') };
+
+let ctx = null, source = null, startedAt = 0, offset = 0, playing = false;
+let current = null;           // { samples, bytes, rate, count } of the last good render
+let renderTimer = 0;
+
+PRESETS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.name; el.preset.appendChild(o); });
+
+function knobValues() { const k = {}; for (const n in knobEls) { k[n] = Number(knobEls[n].value); $('v' + n).textContent = k[n]; } return k; }
+
+function showError(e, src) {
+  if (e instanceof FormulaError) {
+    const caret = ' '.repeat(Math.min(e.pos, 200)) + '^';
+    el.err.className = '';
+    el.err.textContent = `${e.message}\n${src.length > 200 ? src.slice(0, 200) + '…' : src}\n${caret}`;
+  } else { el.err.className = ''; el.err.textContent = String(e && e.message || e); }
+}
+
+function rerender() {
+  const src = el.f.value;
+  const rate = Number(el.rate.value), mode = el.mode.value;
+  try { parse(src); } catch (e) { showError(e, src); return false; }
+  const count = loopSamples(rate);
+  const r = render(src, { count, mode, knobs: knobValues() });
+  current = { ...r, rate, count, mode };
+  el.err.className = 'ok';
+  el.err.textContent = `OK: ${(count / rate).toFixed(0)} s loop at ${rate} Hz`;
+  if (playing) startSource(currentPosition());
+  drawPicture();
+  return true;
+}
+function scheduleRender() { clearTimeout(renderTimer); renderTimer = setTimeout(() => { rerender(); updateHash(); }, 140); }
+
+function currentPosition() {
+  if (!playing || !current) return offset;
+  return ((ctx.currentTime - startedAt) + offset) % (current.count / current.rate);
+}
+function startSource(pos) {
+  stopSource();
+  if (!ctx || !current) return;
+  const buf = ctx.createBuffer(1, current.count, current.rate);
+  buf.getChannelData(0).set(current.samples);
+  source = ctx.createBufferSource();
+  source.buffer = buf; source.loop = true;
+  const gain = ctx.createGain(); gain.gain.value = 0.5;
+  source.connect(gain).connect(ctx.destination);
+  const p = pos % (current.count / current.rate);
+  source.start(0, p);
+  startedAt = ctx.currentTime; offset = p;
+}
+function stopSource() { if (source) { try { source.stop(); } catch {} source.disconnect(); source = null; } }
+
+el.play.addEventListener('click', async () => {
+  if (playing) { offset = currentPosition(); playing = false; stopSource(); el.play.textContent = 'Play'; return; }
+  if (!current && !rerender()) return;
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+  } catch (e) { el.status.textContent = 'Audio is not available here, but the scope and WAV still work.'; return; }
+  playing = true; el.play.textContent = 'Stop';
+  startSource(offset);
+});
+
+function drawScope() {
+  const c = el.scope, g = c.getContext('2d');
+  g.fillStyle = '#0e1013'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = '#323744'; g.beginPath(); g.moveTo(0, c.height / 2); g.lineTo(c.width, c.height / 2); g.stroke();
+  if (current) {
+    const pos = Math.floor(currentPosition() * current.rate);
+    g.strokeStyle = '#ffb347'; g.lineWidth = 1.5; g.beginPath();
+    for (let x = 0; x < c.width; x++) {
+      const v = current.samples[(pos + x) % current.count];
+      const y = c.height / 2 - v * (c.height / 2 - 6);
+      x ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+    el.status.textContent = playing ? `t = ${pos.toLocaleString('en-GB')}` : (el.status.textContent.startsWith('Audio') ? el.status.textContent : '');
+  }
+  requestAnimationFrame(drawScope);
+}
+
+function drawPicture() {
+  if (!current) return;
+  const c = el.pic, g = c.getContext('2d');
+  const img = g.createImageData(256, 256);
+  const n = Math.min(current.count, 65536);
+  for (let i = 0; i < 65536; i++) {
+    let b = 0;
+    if (i < n) b = current.bytes ? current.bytes[i] : Math.round((current.samples[i] * 0.5 + 0.5) * 255);
+    img.data[i * 4] = b; img.data[i * 4 + 1] = b; img.data[i * 4 + 2] = b; img.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+
+function applyPreset(i) {
+  const p = PRESETS[i];
+  el.f.value = p.f; el.mode.value = p.mode; el.rate.value = String(p.rate);
+  for (const n in knobEls) knobEls[n].value = n === 'A' ? 30 : n === 'B' ? 50 : 0;
+  offset = 0;
+  rerender(); updateHash();
+}
+el.preset.addEventListener('change', () => applyPreset(Number(el.preset.value)));
+el.f.addEventListener('input', scheduleRender);
+el.mode.addEventListener('change', scheduleRender);
+el.rate.addEventListener('change', () => { offset = 0; scheduleRender(); });
+for (const n in knobEls) knobEls[n].addEventListener('input', scheduleRender);
+
+el.wav.addEventListener('click', () => {
+  if (!current && !rerender()) return;
+  const bytes = wavBytes(current, current.rate);
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'bytebeat.wav'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+
+function hashFor() {
+  const k = knobValues();
+  return '#' + new URLSearchParams({ f: el.f.value, m: el.mode.value, r: el.rate.value, k: `${k.A},${k.B},${k.C},${k.D}` }).toString();
+}
+function updateHash() { history.replaceState(null, '', hashFor()); }
+el.share.addEventListener('click', async () => {
+  updateHash();
+  try { await navigator.clipboard.writeText(location.href); el.status.textContent = 'Link copied'; }
+  catch { el.status.textContent = 'Copy the address bar: the formula is in the link.'; }
+});
+
+function loadHash() {
+  if (location.hash.length < 2) return false;
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (!q.get('f')) return false;
+  el.f.value = q.get('f').slice(0, 2000);
+  if (['byte', 'float'].includes(q.get('m'))) el.mode.value = q.get('m');
+  if ([...el.rate.options].some((o) => o.value === q.get('r'))) el.rate.value = q.get('r');
+  const ks = (q.get('k') || '').split(',').map(Number);
+  ['A', 'B', 'C', 'D'].forEach((n, i) => { knobEls[n].value = Number.isFinite(ks[i]) ? Math.max(0, Math.min(100, ks[i])) : 0; });
+  return true;
+}
+
+if (loadHash()) rerender(); else applyPreset(0);
+requestAnimationFrame(drawScope);
+
+// Used by the browser test.
+window.__bench = { get current() { return current; }, rerender, get playing() { return playing; } };
+</script>
+</body>
+</html>

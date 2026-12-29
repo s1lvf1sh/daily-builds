@@ -526,6 +526,15 @@
       "url": "builds/liars-lodge/",
       "rating": 2.7,
       "status": "complete"
+    },
+    {
+      "title": "Bytebeat Bench",
+      "slug": "bytebeat-bench",
+      "date": "2026-12-29",
+      "blurb": "Type one line of arithmetic in the sample number t and hear it as bytebeat music, with four knobs, variables that remember, a scope, a picture of the first 65,536 samples, share links and WAV export; its evaluator is checked against JavaScript's own engine (1,500 random formulas), a real browser and 45 of 45 engine mutants.",
+      "url": "builds/bytebeat-bench/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

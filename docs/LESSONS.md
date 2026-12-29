@@ -387,3 +387,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - The duplicate check worked: five ideas in different kinds ran in a minute. The chosen game still shares a shape (seeded daily puzzle, solver-proved uniqueness) with Nonogram Forge and Prism Path, so Originality is 2.
 - Domain done: knights-and-knaves logic puzzles. Score 2.7, Delight 2.5~, Use 2~. Next: still ask a person; try something that is not "a seeded puzzle with a solver" (an instrument, a text generator, or a data story with a real dataset).
 
+
+
+## 2026-12-29 (Bytebeat Bench)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium; ES modules ignore `NODE_PATH`, so load Playwright with `createRequire(import.meta.url)('playwright')`). When the input language is JavaScript-like, `new Function` on the same text is a free independent oracle for a hand-written parser; 1,500 random formulas found two grammar rules I had missed (`-t**2`, `t++B`) and one bug in my own generator.
+- Run tests with a file path (`node --test test/engine.test.mjs`); `node --test test/` fails on this Node version.
+- A 45-mutant run took under a minute; the first run's 10 survivors were real gaps (assignment value, negative fractions, WAV header fields). Several "survivors" are equivalent (an error with a different message), so assert the message too.
+- Headless Chromium has no speaker, so an audio build's Delight stays unproven; say so rather than guessing.
+- Domain done: bytebeat formula instrument. Score 2.8, Delight 2.5~, Use 2.5~. Next: a different kind again (a data story with a shipped dataset, or a text generator).
