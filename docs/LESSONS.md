@@ -395,3 +395,11 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - A 45-mutant run took under a minute; the first run's 10 survivors were real gaps (assignment value, negative fractions, WAV header fields). Several "survivors" are equivalent (an error with a different message), so assert the message too.
 - Headless Chromium has no speaker, so an audio build's Delight stays unproven; say so rather than guessing.
 - Domain done: bytebeat formula instrument. Score 2.8, Delight 2.5~, Use 2.5~. Next: a different kind again (a data story with a shipped dataset, or a text generator).
+
+## 2026-12-30 (Sorting Bench)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `createRequire`; no numpy). An oracle that judges the *definition* (every ordering of the numbers) rather than the engine's shortcut (0/1 lists) tests the shortcut too. Use `-I` for Python and a temporary directory for its input.
+- A mutation script that edits the real source can leave it broken if you stop it (it happened twice, and cost 15 minutes of confusion). Mutate a temporary copy. Never start two runs at once, and never run the tests while one is going.
+- Stray `timeout` or background mutation processes can overlap: check `ps` before starting another.
+- The browser run found two bugs the engine tests could not: click targets stacked in the wrong order, and an error message cleared by a fallback. Write the browser test before polishing.
+- Domain done: sorting networks. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; try a data story with a shipped dataset or a text generator.
+

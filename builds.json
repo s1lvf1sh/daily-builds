@@ -535,6 +535,15 @@
       "url": "builds/bytebeat-bench/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Sorting Bench",
+      "slug": "sorting-bench",
+      "date": "2026-12-30",
+      "blurb": "Place compare-and-swap gates on 2 to 8 wires to build a sorting network and see exactly which lists still come out wrong, with idle gates dashed, a hint for the best next gate, size and depth against the best known, and share links; checked against an independent Python oracle that tries every ordering of the numbers (600 networks), a real browser and 35 of 35 engine mutants.",
+      "url": "builds/sorting-bench/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

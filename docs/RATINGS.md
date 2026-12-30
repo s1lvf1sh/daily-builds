@@ -73,6 +73,7 @@ No project is above 4.0. Nothing here has been used by anyone else, so Proof can
 | 2026-12-27 | Flour Ledger | 2.5 | 3.5 | 3.5 | 2~ | 3~ | 2 | **2.8** | 4.0 | medium |
 | 2026-12-28 | Liars' Lodge | 2.5 | 3.5 | 3.5 | 2.5~ | 2~ | 2 | **2.7** | 4.0 | medium |
 | 2026-12-29 | Bytebeat Bench | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 2 | **2.8** | 4.0 | medium |
+| 2026-12-30 | Sorting Bench | 2.5 | 3.5 | 3.5 | 2.5~ | 2.5~ | 2.5 | **2.8** | 4.0 | medium |
 
 ## Notes behind each rating
 
@@ -465,3 +466,9 @@ Each row below is a **new dated entry**; the original rating stays above and is 
 **Evidence:** 14 Node tests pass. 1,500 generated formulas (every operator, function, assignment and ternary form, five levels deep) agree with `new Function` on error or not, and the 1,000+ that run match at 300 values of `t`; every pair of binary operators matches with and without brackets; 45 of 45 engine mutants are caught (the first run caught 35 of 45, and the survivors were fixed with tests). 14 of 14 checks in headless Chromium: the on-screen picture equals the engine's bytes (0 of 65,536 differ), a downloaded WAV reads back in Python with the right header and data, a hostile share link runs nothing, no console errors. One screenshot inspected.
 **Scores:** Ambition 2.5 (a parser, compiler, audio loop and WAV writer, all known), Craft 3.5, Proof 3.5 (an independent oracle and a real browser, no person, no audio heard), Delight 2.5~ (typing a number and hearing it change should be fun, but I have not heard it and past guesses ran high), Use 2.5~ (a tool for a niche hobby with no defined need; the picture and knobs help exploring), Originality 2 (bytebeat players are common; the knobs, picture and own evaluator are variations).
 **Biggest gap:** nobody has listened to it, so how it sounds, whether the loop clicks, and whether it is fun to play with are all unknown.
+
+### Sorting Bench: 2.8 (2026-12-30)
+**Verdict:** A sorting-network workshop whose checker is compared with an independent program that tries every ordering of the numbers and whose page is driven in a real browser, but which nobody else has used and which is a small toy with a narrow audience.
+**Evidence:** 9 Node tests pass. 600 generated networks (2 to 8 wires, random, near-optimal and near-odd-even, with both sorting and failing cases and over 100 idle gates) agree with a Python oracle on sorts or not, failing 0/1 lists, idle gates, layers, depth and the hint; the oracle also confirms the 0-1 principle on every case. Every network one gate short of optimal (4 to 7 wires) fails. 35 of 35 engine mutants are caught (the first run left 2 alive, now fixed; 4 equivalent candidates were set aside and listed). 9 checks in headless Chromium pass with no console errors, and the run found 2 real bugs that are fixed. Two screenshots inspected.
+**Scores:** Ambition 2.5 (a checker, layout, hint and editor, all known techniques), Craft 3.5, Proof 3.5 (an independent oracle and a real browser, no person), Delight 2.5~ (watching the failure count fall as gates go in should be satisfying, but I have not seen anyone try it and past guesses ran high), Use 2.5~ (a teaching and exploring tool for a niche), Originality 2.5 (sorting-network drawings exist; the exact failing-input list, idle gates and hint in one editor are a modest combination).
+**Biggest gap:** nobody else has used it, so whether clicking wires is easy (especially on a phone), and whether it is enjoyable or only correct, is unknown.

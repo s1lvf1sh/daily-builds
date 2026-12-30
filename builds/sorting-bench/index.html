@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorting Bench</title>
+<style>
+  :root { --bg:#12161c; --panel:#1b212b; --line:#2f3847; --ink:#e9edf4; --dim:#98a3b6; --acc:#7bdcb5; --acc2:#ffc857; --bad:#ff7d7d; --wire:#55627a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1 { font-size: 1.5rem; margin: 0 0 2px; }
+  p.sub { margin: 0 0 14px; color: var(--dim); max-width: 70ch; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .row { display:flex; flex-wrap:wrap; gap: 8px; align-items:center; }
+  label { color: var(--dim); font-size: .85rem; }
+  select, button, input[type=text] { background:#27303d; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:7px 12px; font: inherit; cursor:pointer; }
+  input[type=text] { cursor:text; font: 14px ui-monospace, Menlo, Consolas, monospace; width:100%; background:#0f1318; }
+  button:hover:not(:disabled) { filter: brightness(1.2); }
+  button:disabled { opacity:.4; cursor:default; }
+  button.primary { background: var(--acc); color:#06241a; border-color: var(--acc); font-weight:650; }
+  :focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+  #verdict { font-size: 1.15rem; font-weight: 650; margin: 0 0 4px; }
+  #verdict.good { color: var(--acc); }
+  #verdict.bad { color: var(--acc2); }
+  #detail { color: var(--dim); margin: 0; min-height: 1.4em; }
+  #stage { width:100%; overflow-x:auto; }
+  svg { display:block; background:#0f1318; border:1px solid var(--line); border-radius:6px; min-width: 520px; }
+  svg text { font: 13px ui-monospace, Menlo, monospace; fill: var(--dim); }
+  .wire { stroke: var(--wire); stroke-width: 2; }
+  .hit { fill: transparent; cursor: crosshair; }
+  .pin { fill: var(--wire); }
+  .pin.sel { fill: var(--acc2); }
+  .cmp line { stroke: var(--acc); stroke-width: 4; stroke-linecap: round; }
+  .cmp circle { fill: var(--acc); }
+  .cmp { cursor: pointer; }
+  .cmp.dead line { stroke: #6a7385; stroke-dasharray: 4 5; }
+  .cmp.dead circle { fill: #6a7385; }
+  .cmp.now line { stroke: var(--acc2); } .cmp.now circle { fill: var(--acc2); }
+  .cmp:hover line, .cmp:focus line { stroke: var(--bad); }
+  .val circle { fill:#27303d; stroke: var(--ink); stroke-width:1.5; }
+  .val text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-weight:700; }
+  .val.hot circle { stroke: var(--acc2); stroke-width: 3; }
+  .val.one circle { fill: var(--acc); } .val.one text { fill:#06241a; }
+  .cols { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .chips button { font: 13px ui-monospace, monospace; padding:3px 8px; }
+  input[type=range] { width: 100%; }
+  .help { color: var(--dim); font-size:.9rem; }
+  .help code { color: var(--ink); background:#0f1318; padding:1px 5px; border-radius:4px; }
+  h2 { font-size:.95rem; color:var(--dim); margin:0 0 6px; font-weight:600; }
+  #err { color: var(--bad); font: 13px ui-monospace, monospace; min-height:1.2em; margin-top:4px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sorting Bench</h1>
+  <p class="sub">A sorting network is a fixed row of compare-and-swap gates that must sort <em>any</em> list. Pick two wires to place a gate. The bench tests all 2<sup>n</sup> lists of 0s and 1s, which is enough to prove it, and names the ones that still come out wrong.</p>
+
+  <div class="panel">
+    <div class="row">
+      <label for="n">Wires</label>
+      <select id="n"></select>
+      <label for="preset">Start from</label>
+      <select id="preset"></select>
+      <button id="undo">Undo</button>
+      <button id="clear">Clear</button>
+      <button id="hint" class="primary" title="Add the gate that fixes the most inputs">Hint</button>
+      <button id="trim" title="Delete gates that never swap anything">Remove idle gates</button>
+    </div>
+    <div id="err" role="alert"></div>
+  </div>
+
+  <div class="panel">
+    <p id="verdict" aria-live="polite"></p>
+    <p id="detail"></p>
+  </div>
+
+  <div class="panel">
+    <div id="stage"></div>
+    <p class="help" id="howto">Click one wire, then another, to add a gate between them (the smaller number goes up). Click a gate to remove it. Dashed grey gates never swap anything, so they can go.</p>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>Watch a list go through</h2>
+      <div class="row">
+        <button id="shuffle">Shuffle a list</button>
+        <label for="step">Step</label>
+      </div>
+      <input type="range" id="step" min="0" max="0" value="0" aria-label="Gates passed so far">
+      <p class="help" id="stepinfo"></p>
+    </div>
+    <div class="panel">
+      <h2 id="badh">Inputs that still fail</h2>
+      <div class="chips" id="bad"></div>
+      <p class="help" id="badnote"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Text form (copy, paste, or type)</h2>
+    <label for="text">Wires, a colon, then gates in order such as <code>4: 0-1 2-3 0-2 1-3 1-2</code></label>
+    <input type="text" id="text" spellcheck="false" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button id="copy">Copy link to this network</button><span class="help" id="copied"></span></div>
+  </div>
+
+  <p class="help">Checks: the engine is compared with a Python program that tries every ordering of the numbers (600 networks), and a real browser drives this page. Known best sizes are Knuth's optimal values for up to 8 wires.</p>
+</main>
+<script type="module">
+import * as N from './src/net.js';
+
+const $ = (id) => document.getElementById(id);
+const state = { n: 4, net: [], pick: null, vals: null, step: 0 };
+const NS = 'http://www.w3.org/2000/svg';
+const ROW = 46, COL = 44, LEFT = 46, TOP = 26;
+
+for (let n = N.MIN_N; n <= N.MAX_N; n++) $('n').add(new Option(n, n));
+const PRESETS = [['empty', 'Empty'], ['bubble', 'Bubble sort'], ['oddeven', 'Odd-even transposition'], ['optimal', 'Smallest known']];
+for (const [v, t] of PRESETS) $('preset').add(new Option(t, v));
+$('preset').selectedIndex = -1;
+
+function el(tag, attrs = {}, kids = []) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function setNet(n, net, keepVals) {
+  state.n = n; state.net = net; state.pick = null; $('err').textContent = '';
+  if (!keepVals || !state.vals || state.vals.length !== n) state.vals = defaultVals(n);
+  state.step = Math.min(state.step, net.length);
+  render();
+}
+function defaultVals(n) { return Array.from({ length: n }, (_, i) => n - i); }
+
+function render() {
+  const { n, net } = state;
+  $('n').value = n;
+  const a = N.analyze(n, net);
+  const dead = N.redundant(n, net);
+  const L = N.layout(n, net);
+  const best = N.BEST[n];
+  const idle = dead.filter(Boolean).length;
+  const v = $('verdict'), d = $('detail');
+  if (a.sorts) {
+    v.className = 'good'; v.textContent = `Sorts every list. ${net.length} gates, ${L.depth} layers deep.`;
+    const parts = [];
+    parts.push(net.length === best.size ? `${net.length} gates is the fewest anyone has found for ${n} wires.` : net.length < best.size ? 'Fewer than the proven minimum is impossible; please check this.' : `The fewest known is ${best.size}, so ${net.length - best.size} to spare.`);
+    parts.push(L.depth === best.depth ? `${L.depth} layers is the shallowest possible.` : `The shallowest possible is ${best.depth} layers.`);
+    if (idle) parts.push(`${idle} idle gate${idle > 1 ? 's' : ''} could be removed.`);
+    d.textContent = parts.join(' ');
+  } else {
+    v.className = 'bad'; v.textContent = `Not yet: ${a.count} of ${a.total} test lists still come out unsorted.`;
+    d.textContent = `${net.length} gate${net.length === 1 ? '' : 's'}, ${L.depth} layers. Target for ${n} wires: ${best.size} gates in ${best.depth} layers.`;
+  }
+  $('hint').disabled = a.sorts;
+  $('undo').disabled = net.length === 0;
+  $('clear').disabled = net.length === 0;
+  $('trim').disabled = idle === 0;
+  $('text').value = N.serialize(n, net);
+  renderBad(a);
+  renderDiagram(L, dead);
+  renderStep();
+}
+
+function renderBad(a) {
+  const box = $('bad'); box.replaceChildren();
+  $('badh').textContent = a.sorts ? 'Inputs that still fail' : `Inputs that still fail (${a.count})`;
+  $('badnote').textContent = a.sorts ? 'None. All ' + a.total + ' lists of 0s and 1s come out sorted, and by the 0-1 principle so does every list of numbers.' : 'Each is a list of 0s and 1s, wire 0 first. Click one to watch it go through.';
+  for (const m of a.bad.slice(0, 24)) {
+    const bits = N.maskToBits(m, state.n);
+    const b = document.createElement('button'); b.textContent = bits; b.title = 'Watch ' + bits + ' go through';
+    b.addEventListener('click', () => { state.vals = [...bits].map(Number); state.step = 0; renderStep(); });
+    box.append(b);
+  }
+  if (a.count > 24) { const s = document.createElement('span'); s.className = 'help'; s.textContent = `and ${a.count - 24} more`; box.append(s); }
+}
+
+function renderDiagram(L, dead) {
+  const { n, net } = state;
+  const cols = Math.max(L.depth, 1);
+  const W = LEFT * 2 + cols * COL, H = TOP * 2 + (n - 1) * ROW;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, role: 'img', 'aria-label': `Sorting network on ${n} wires with ${net.length} gates` });
+  const y = (w) => TOP + w * ROW;
+  const x = (l) => LEFT + COL / 2 + l * COL;
+  svg.append(el('text', { x: 4, y: 12 }, [document.createTextNode('small ↑')]));
+  svg.append(el('text', { x: 4, y: H - 4 }, [document.createTextNode('large ↓')]));
+  for (let w = 0; w < n; w++) svg.append(el('line', { class: 'wire', x1: LEFT - 8, x2: W - LEFT + 8, y1: y(w), y2: y(w) }));
+  const firstGate = el('g');
+  svg.append(firstGate); // marker: wire pickers go below it, gates above
+  net.forEach(([i, j], k) => {
+    const g = el('g', { class: 'cmp' + (dead[k] ? ' dead' : '') + (state.step === k + 1 ? ' now' : ''), tabindex: 0, role: 'button', 'aria-label': `Remove gate ${i} to ${j}` });
+    g.append(el('title', {}, [document.createTextNode(`Gate ${k + 1}: wires ${i} and ${j}` + (dead[k] ? ' (never swaps)' : '') + ' - click to remove')]));
+    g.append(el('line', { x1: x(L.layer[k]), x2: x(L.layer[k]), y1: y(i), y2: y(j) }));
+    g.append(el('circle', { cx: x(L.layer[k]), cy: y(i), r: 6 }), el('circle', { cx: x(L.layer[k]), cy: y(j), r: 6 }));
+    g.append(el('rect', { x: x(L.layer[k]) - 14, y: y(i) - 8, width: 28, height: y(j) - y(i) + 16, fill: 'transparent' }));
+    const rm = () => { state.net = net.filter((_, q) => q !== k); state.pick = null; state.step = 0; render(); };
+    g.addEventListener('click', rm);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rm(); } });
+    svg.append(g);
+  });
+  // wire pickers sit on top at the left edge
+  for (let w = 0; w < n; w++) {
+    const g = el('g', { 'data-wire': w, tabindex: 0, role: 'button', 'aria-label': `Pick wire ${w}` });
+    g.append(el('circle', { class: 'pin' + (state.pick === w ? ' sel' : ''), cx: LEFT - 22, cy: y(w), r: 9 }));
+    g.append(el('text', { x: LEFT - 22, y: y(w) + 4, style: 'text-anchor:middle;font-size:11px;fill:#0f1318;font-weight:700;pointer-events:none' }, [document.createTextNode(w)]));
+    g.append(el('rect', { class: 'hit', x: 0, y: y(w) - ROW / 2, width: W, height: ROW }));
+    const pick = (ev) => {
+      if (ev) ev.stopPropagation();
+      if (state.pick === null) { state.pick = w; render(); return; }
+      if (state.pick === w) { state.pick = null; render(); return; }
+      const c = N.makeComparator(state.pick, w, n);
+      state.net = [...state.net, c]; state.pick = null; state.step = state.net.length; render();
+    };
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    svg.insertBefore(g, firstGate);
+  }
+  // values at the current step
+  const steps = N.trace(net, state.vals);
+  const cur = steps[Math.min(state.step, net.length)];
+  const binary = state.vals.every((q) => q === 0 || q === 1);
+  const px = state.step === 0 ? LEFT + 4 : x(L.layer[state.step - 1]) + 22;
+  const vg = el('g', { id: 'vals' });
+  const hot = state.step > 0 ? net[state.step - 1] : [];
+  for (let w = 0; w < n; w++) {
+    const g = el('g', { class: 'val' + (hot.includes(w) ? ' hot' : '') + (binary && cur[w] === 1 ? ' one' : ''), 'data-val': cur[w] });
+    g.append(el('circle', { cx: px, cy: y(w), r: 12 }), el('text', { x: px, y: y(w) }, [document.createTextNode(cur[w])]));
+    vg.append(g);
+  }
+  svg.append(vg);
+  $('stage').replaceChildren(svg);
+}
+
+function renderStep() {
+  const { net } = state;
+  $('step').max = net.length;
+  state.step = Math.min(state.step, net.length);
+  $('step').value = state.step;
+  const steps = N.trace(net, state.vals);
+  const out = steps[net.length];
+  const sorted = out.every((q, i) => i === 0 || out[i - 1] <= q);
+  let msg = `List ${state.vals.join(' ')}. `;
+  msg += state.step === 0 ? 'Before any gate.' : `After gate ${state.step} of ${net.length}` + (steps[state.step].join() !== steps[state.step - 1].join() ? ' (it swapped).' : ' (nothing to swap).');
+  msg += sorted ? ' This list ends sorted.' : ' This list ends UNSORTED.';
+  $('stepinfo').textContent = msg;
+  // refresh diagram values without rebuilding everything
+  const vg = document.getElementById('vals');
+  if (vg) {
+    const L = N.layout(state.n, net), cur = steps[state.step];
+    const x = (l) => LEFT + COL / 2 + l * COL;
+    const px = state.step === 0 ? LEFT + 4 : x(L.layer[state.step - 1]) + 22;
+    const hot = state.step > 0 ? net[state.step - 1] : [];
+    const binary = state.vals.every((q) => q === 0 || q === 1);
+    [...vg.children].forEach((g, w) => {
+      g.setAttribute('class', 'val' + (hot.includes(w) ? ' hot' : '') + (binary && cur[w] === 1 ? ' one' : ''));
+      g.setAttribute('data-val', cur[w]);
+      const c = g.querySelector('circle'); c.setAttribute('cx', px);
+      const t = g.querySelector('text'); t.setAttribute('x', px); t.textContent = cur[w];
+    });
+    document.querySelectorAll('.cmp').forEach((g, k) => g.classList.toggle('now', state.step === k + 1));
+  }
+}
+
+$('n').addEventListener('change', () => { state.step = 0; setNet(Number($('n').value), [], false); $('preset').selectedIndex = -1; });
+$('preset').addEventListener('change', () => {
+  const n = state.n, v = $('preset').value;
+  const net = v === 'bubble' ? N.bubble(n) : v === 'oddeven' ? N.oddEven(n) : v === 'optimal' ? N.OPTIMAL[n].map((c) => c.slice()) : [];
+  state.step = 0; setNet(n, net, true);
+});
+$('undo').addEventListener('click', () => { state.net = state.net.slice(0, -1); state.step = Math.min(state.step, state.net.length); state.pick = null; render(); });
+$('clear').addEventListener('click', () => { state.step = 0; setNet(state.n, [], true); });
+$('hint').addEventListener('click', () => {
+  const h = N.bestNext(state.n, state.net);
+  if (!h || !h.comparator) { $('err').textContent = 'No single gate fixes any more inputs here. Try removing one, or start from a preset.'; return; }
+  $('err').textContent = '';
+  state.net = [...state.net, h.comparator]; state.step = state.net.length; state.pick = null; render();
+  $('detail').textContent += ` Hint added gate ${h.comparator[0]}-${h.comparator[1]}: ${h.before} failing lists became ${h.count}.`;
+});
+$('trim').addEventListener('click', () => {
+  const dead = N.redundant(state.n, state.net);
+  state.net = state.net.filter((_, k) => !dead[k]); state.step = 0; render();
+});
+$('shuffle').addEventListener('click', () => {
+  const v = defaultVals(state.n).reverse();
+  for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
+  state.vals = v; state.step = 0; render();
+});
+$('step').addEventListener('input', () => { state.step = Number($('step').value); renderStep(); });
+$('text').addEventListener('change', () => {
+  try { const p = N.parse($('text').value); state.step = 0; setNet(p.n, p.net, false); }
+  catch (e) { $('err').textContent = e.message; }
+});
+$('copy').addEventListener('click', async () => {
+  const link = location.href.split('#')[0] + '#' + encodeURIComponent(N.serialize(state.n, state.net));
+  history.replaceState(null, '', link);
+  try { await navigator.clipboard.writeText(link); $('copied').textContent = 'Link copied.'; } catch { $('copied').textContent = 'The address bar now holds the link.'; }
+});
+
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let msg = '';
+  if (h) { try { const p = N.parse(h); setNet(p.n, p.net, false); return; } catch (e) { msg = 'Shared link ignored: ' + e.message; } }
+  setNet(4, [[0, 1]], false);
+  $('err').textContent = msg;
+}
+window.addEventListener('hashchange', fromHash);
+fromHash();
+</script>
+</body>
+</html>
