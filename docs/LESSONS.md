@@ -403,3 +403,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - The browser run found two bugs the engine tests could not: click targets stacked in the wrong order, and an error message cleared by a fallback. Write the browser test before polishing.
 - Domain done: sorting networks. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; try a data story with a shipped dataset or a text generator.
 
+## 2026-12-31 (Easter Reckoner)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `createRequire`, `python3 -m http.server` for the browser test; `dateutil` 2.9 is installed). A third-party library is a far better oracle than my own second implementation: it gave Proof 4 here. Check it for its own limits (its Orthodox method crashed in far years, Python dates stop at 9999): port its algorithm, validate the port against it over the shared range, then use the port further.
+- My memory of "known dates" was wrong four times; the oracle was right each time. Compute expected values from the oracle, never from recall.
+- A first draft written fast had placeholder code left in; re-read before running. Number inputs refuse `fill('x')` in Playwright; clear them instead.
+- Mutation run of 50 took 15 s; the first run's survivors were fields I had never asserted (golden number, slot names, finder validation).
+- Domain done: Easter dates and the moon table. Score 2.8, Delight 2.5~, Use 2. Next: still ask a person; a text generator or a utility with a user-supplied file would be a different kind again.
+

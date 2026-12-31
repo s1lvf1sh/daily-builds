@@ -544,6 +544,15 @@
       "url": "builds/sorting-bench/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Easter Reckoner",
+      "slug": "easter-reckoner",
+      "date": "2026-12-31",
+      "blurb": "Type a year (1 to 9999) to see Easter for the Western and Orthodox churches, the table full moon behind it, the gap, the moving feasts and a day strip, then count how often each of Easter's 35 dates comes up, up to the full 5,700,000-year cycle; checked against Python's dateutil for every year, a real browser and 48 of 50 engine mutants.",
+      "url": "builds/easter-reckoner/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

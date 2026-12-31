@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easter Reckoner</title>
+<meta name="description" content="Find Easter for any year from 1 to 9999 in the Western and Orthodox churches, see the moon rule behind it, and see how often each date comes up over the full 5,700,000-year cycle.">
+<style>
+:root{--bg:#f6f3fb;--ink:#241f33;--mute:#645c7a;--card:#fff;--line:#ddd6ec;--w:#5b3fa8;--wbg:#ece6fa;--o:#b4540f;--obg:#fbe9d9;--moon:#8a7a1a;--ok:#1d6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#17141f;--ink:#ece8f6;--mute:#b0a8c6;--card:#221e2e;--line:#3a3450;--w:#b9a4f5;--wbg:#33295a;--o:#f0a46a;--obg:#4a2e17;--moon:#e3d27a;--ok:#7fd49c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font:700 1.9rem Georgia,serif;margin:.2em 0 0}
+.sub{color:var(--mute);max-width:70ch;margin:.2em 0 1em}
+h2{font-size:.95rem;letter-spacing:.03em;margin:0 0 8px;color:var(--w)}
+label{font-size:.85rem;color:var(--mute);display:block}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+input[type=number]{width:7em}
+button{cursor:pointer}button:hover{border-color:var(--w)}
+:focus-visible{outline:3px solid var(--w);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+.big{font:700 1.7rem Georgia,serif;margin:0}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.8rem;margin-bottom:4px}
+.tw{background:var(--wbg);color:var(--w)}.to{background:var(--obg);color:var(--o)}
+.mute{color:var(--mute)}.small{font-size:.85rem}
+.warn{background:#fff0d2;color:#7a4a00;border-radius:8px;padding:6px 10px;margin:8px 0}
+@media (prefers-color-scheme:dark){.warn{background:#4a3a14;color:#f3d28e}}
+.err{color:#b3261e;font-weight:600}@media (prefers-color-scheme:dark){.err{color:#ff8a80}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;margin:6px 0}
+.cell{border:1px solid var(--line);border-radius:5px;min-height:62px;font-size:.7rem;text-align:center;padding:2px 0;position:relative;overflow:hidden}
+.cell b{display:block;font-size:.85rem}
+.cell.sun{background:var(--wbg)}
+.cell .m{display:block;font-size:1rem;line-height:1.1}
+.cell .t{display:block;font-weight:700;line-height:1.15}
+.cell.w{outline:3px solid var(--w);outline-offset:-3px}.cell.o{box-shadow:inset 0 -6px 0 var(--o)}
+.cell.eq{border-color:var(--ok);border-width:2px}
+.legend span{margin-right:14px;font-size:.85rem}
+svg text{fill:var(--mute);font-size:10px}
+.bar{fill:var(--w)}.bar.o{fill:var(--o)}.bar.hi{opacity:1}.bar:hover{opacity:.7}
+.chips button{margin:0 6px 6px 0}
+a{color:var(--w)}@media(max-width:600px){.strip{grid-template-columns:repeat(7,1fr)!important}}
+ul.plain{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Easter Reckoner</h1>
+<p class="sub">Easter is the first Sunday after the "paschal full moon", a date from a table, not the sky. Type a year to see when the Western and Orthodox churches keep it, the moon that decides it, and how often each date turns up.</p>
+
+<div class="card">
+ <div class="row">
+  <div><label for="year">Year (1 to 9999)</label>
+  <button id="prev" aria-label="Previous year">&lt;</button> <input id="year" type="number" min="1" max="9999" step="1" value="2026"> <button id="next" aria-label="Next year">&gt;</button></div>
+  <div class="chips"><button data-y="2025">2025</button><button data-y="2026">2026</button><button data-y="2038">2038 (25 Apr)</button><button data-y="1818">1818 (22 Mar)</button><button data-y="1961">1961</button></div>
+ </div>
+ <div id="yerr" class="err" role="alert"></div>
+ <div id="result" aria-live="polite"></div>
+</div>
+
+<div class="card"><h2>THE SPRING AROUND IT</h2><div id="strip"></div>
+ <p class="legend small mute"><span>Outlined: Western Easter</span><span>Orange bar: Orthodox Easter</span><span>&#9790; full moon</span><span>Shaded: Sunday</span><span>All dates in the Gregorian calendar</span></p></div>
+
+<div class="card"><h2>THE FEASTS THAT MOVE WITH IT</h2><div id="feasts"></div></div>
+
+<div class="card"><h2>HOW OFTEN EACH DATE COMES UP</h2>
+ <div class="row">
+  <div><label for="dc">Church</label><select id="dc"><option value="western">Western (Gregorian dates)</option><option value="orthodox">Orthodox (Julian dates)</option></select></div>
+  <div><label for="df">From year</label><input id="df" type="number" value="1583"></div>
+  <div><label for="dt">To year</label><input id="dt" type="number" value="2582"></div>
+  <button id="dgo">Count</button><button id="dcyc">Whole cycle</button>
+ </div>
+ <div id="derr" class="err" role="alert"></div>
+ <div id="dist" aria-live="polite"></div>
+</div>
+
+<div class="two">
+<div class="card"><h2>WHEN THE TWO CHURCHES AGREE</h2>
+ <div class="row"><div><label for="cf">From year</label><input id="cf" type="number" value="2001"></div><div><label for="ct">To year</label><input id="ct" type="number" value="2100"></div><button id="cgo">Compare</button></div>
+ <div id="cerr" class="err" role="alert"></div><div id="coin" aria-live="polite"></div></div>
+<div class="card"><h2>WHICH YEARS HAVE EASTER ON...</h2>
+ <div class="row"><div><label for="fd">Day</label><input id="fd" type="number" min="1" max="31" value="22"></div>
+ <div><label for="fm">Month</label><select id="fm"></select></div>
+ <div><label for="fc">Church</label><select id="fc"><option value="western">Western</option><option value="orthodox">Orthodox</option></select></div></div>
+ <div class="row" style="margin-top:6px"><div><label for="ff">From</label><input id="ff" type="number" value="1800"></div><div><label for="ft">To</label><input id="ft" type="number" value="2300"></div><button id="fgo">Find</button></div>
+ <div id="ferr" class="err" role="alert"></div><div id="found" aria-live="polite"></div></div>
+</div>
+
+<p class="small mute">Dates before 1583 for the Western church use the Gregorian rules backwards, which nobody did at the time; the Orthodox dates before 1923 were not kept on the Gregorian calendar either. The full moon here is the church's table moon, which can differ from the real one by a day or two. Checked against a Python library for every year; not checked against any church's published calendar.</p>
+</div>
+<script src="src/easter.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>
