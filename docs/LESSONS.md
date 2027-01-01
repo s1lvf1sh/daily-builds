@@ -410,3 +410,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Mutation run of 50 took 15 s; the first run's survivors were fields I had never asserted (golden number, slot names, finder validation).
 - Domain done: Easter dates and the moon table. Score 2.8, Delight 2.5~, Use 2. Next: still ask a person; a text generator or a utility with a user-supplied file would be a different kind again.
 
+## 2027-01-01 (Paragraph Press)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `createRequire`, `python3 -m http.server`; no numpy). Exhaustive search over all 2^(n-1) break sets is a cheap exact oracle for an optimiser on small inputs (246,163 sets in 15 s with `Fraction`). Measured DOM boxes (`getBoundingClientRect`) are a real check on layout claims like "the line touches both edges"; remove the style once to see the check fail.
+- My first cost function let one huge overfull line beat several loose ones; the hand-checked example exposed it (the optimiser "won" by breaking the column). Look at the odd results of an optimiser before trusting its total.
+- A mutant survived because no test case made a rule decide the answer (the double-hyphen penalty in the search). Rare cases needed a search: let the engine propose candidates and the oracle verify them; ties mean a deterministic engine can still pass by luck, so pick cases where it fails without the rule.
+- Redundant code shows up as unkillable mutants (two checks guarding the same case, a dead state); delete it. Three survivors remain, each equivalent by reasoning.
+- Playwright clicks outside the viewport do nothing: scroll the target into view first. A grid of `1fr` columns needs `minmax(0,1fr)` or a wide child stretches the page on a phone.
+- Domain done: optimal line breaking. Score 2.9, Delight 2.5~, Use 2.5~. Next: still ask a person; a shipped real dataset or a generator is still untried.

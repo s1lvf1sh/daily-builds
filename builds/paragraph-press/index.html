@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paragraph Press</title>
+<meta name="description" content="Set a paragraph two ways, filling each line in turn or choosing every break at once, and see which lines are loose and what it costs. Copy the justified plain text.">
+<style>
+:root{--bg:#f7f4ee;--ink:#26221c;--mute:#6a6257;--card:#fffdf8;--line:#ddd5c6;--acc:#8a3b12;--ok:#2f6b3d;--mid:#b07a10;--bad:#b3261e;--okbg:#e4f0e3;--midbg:#f8ecc9;--badbg:#f7d9d5}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1814;--ink:#eee8dc;--mute:#b3aa9a;--card:#24211b;--line:#403a2f;--acc:#e7a16f;--ok:#8fd19b;--mid:#e3c46a;--bad:#ff9a90;--okbg:#22382a;--midbg:#3d3416;--badbg:#4a231f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font:700 2rem Georgia,serif;margin:.2em 0 0}
+.sub{color:var(--mute);max-width:72ch;margin:.2em 0 1em}
+h2{font-size:1rem;margin:0 0 6px;color:var(--acc)}
+label{font-size:.85rem;color:var(--mute)}
+textarea,input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+textarea{width:100%;min-height:150px;resize:vertical;font:15px/1.45 Georgia,serif}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.row>div{display:flex;flex-direction:column;gap:2px}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important}
+input[type=range]{width:260px;padding:0}
+input[type=number]{width:5.5em}
+.two>.card,.wrap{min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+input[type=range]{max-width:100%}
+.stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--mute);margin:0 0 8px;padding:0;list-style:none}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+.col{overflow-x:auto;padding-bottom:6px}
+.para{margin:0 0 14px;border-left:3px solid var(--line);padding-left:8px}
+.ln{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.gut{flex:none;width:6.6em;white-space:nowrap;font:600 .72rem system-ui;text-align:right;border-radius:5px;padding:0 4px;color:var(--mute)}
+.gut.ok{background:var(--okbg);color:var(--ok)}.gut.mid{background:var(--midbg);color:var(--mid)}.gut.bad{background:var(--badbg);color:var(--bad)}
+.txt{flex:none;display:flex;justify-content:space-between;border-right:1px dashed var(--line);border-left:1px dashed var(--line)}
+.txt.left{justify-content:flex-start}
+.txt.over{border-right-color:var(--bad)}
+.txt span{white-space:pre}
+.pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;flex:none}
+.small{font-size:.85rem}.mute{color:var(--mute)}
+.err{color:var(--bad);font-weight:600}
+.note{background:var(--midbg);color:var(--ink);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:.9rem}
+svg text{fill:var(--mute);font:11px system-ui}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+details summary{cursor:pointer;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Paragraph Press</h1>
+<p class="sub">Most editors and browsers fill each line as far as it goes, then start the next. That can leave one line with wide gaps because the next word was too long. The other way is to choose every line break at once, so the worst line is never left to pay for an early choice. Paste a paragraph and set it both ways.</p>
+
+<div class="card">
+  <h2>1. Your text</h2>
+  <label for="text">Blank lines separate paragraphs. Type <b>|</b> inside a word to allow a hyphen break there (for example <b>extra|ordinary</b>).</label>
+  <textarea id="text" spellcheck="false"></textarea>
+  <div id="terr" class="err" role="alert"></div>
+</div>
+
+<div class="card">
+  <h2>2. Column</h2>
+  <div class="row">
+    <div><label for="mode">Set in</label><select id="mode"><option value="serif">Screen, serif</option><option value="sans">Screen, sans-serif</option><option value="mono">Plain text (characters)</option></select></div>
+    <div><label for="w">Column width <span id="wu"></span></label><input id="w" type="range" min="200" max="720" step="1"></div>
+    <div><label for="wn">&nbsp;</label><input id="wn" type="number" aria-label="Column width as a number"></div>
+    <div id="fsbox"><label for="fs">Text size (px)</label><input id="fs" type="number" min="10" max="32" value="16"></div>
+    <div class="chk"><input id="hy" type="checkbox" checked><label for="hy">Break at marked hyphens</label></div>
+    <div class="chk"><input id="rough" type="checkbox"><label for="rough">Also try rough English hyphenation</label></div>
+  </div>
+</div>
+
+<div id="note"></div>
+
+<div class="two" id="out">
+  <div class="card"><h2>Fill each line in turn</h2><ul class="stats" id="sA"></ul><div class="col" id="A"></div></div>
+  <div class="card"><h2>Choose every break at once</h2><ul class="stats" id="sB"></ul><div class="col" id="B"></div></div>
+</div>
+
+<div class="card">
+  <h2>3. Where does filling in turn fall behind?</h2>
+  <div id="sweep"></div>
+</div>
+
+<div class="card">
+  <h2>4. Take it with you</h2>
+  <div class="row">
+    <button id="copy">Copy the chosen-breaks text</button>
+    <button id="dl">Download as .txt</button>
+    <span id="cmsg" class="small mute" role="status"></span>
+  </div>
+  <p class="small mute" id="chint"></p>
+</div>
+
+<details class="card"><summary>How the lines are scored</summary>
+<p class="small">Each line gets a <b>badness</b> from how far its gaps must stretch or shrink: 100 &times; (stretch ratio)&sup3;, capped at 10,000. A line that cannot be made to fit is <b>overfull</b> and costs far more than any loose line. A line's <b>demerits</b> are (10 + badness)&sup2;, plus 500 if it ends in an added hyphen and 3,000 more if the line before also did. The last line of a paragraph is never stretched. <b>Lower is better.</b> The same scores are used for both ways, so the totals are comparable. Gaps may stretch by half a space width and shrink by a third of one on screen; in plain text gaps are whole spaces that may only grow.</p>
+<p class="small">Your text never leaves this page.</p></details>
+</div>
+<script src="src/breaker.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

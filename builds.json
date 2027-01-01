@@ -553,6 +553,15 @@
       "url": "builds/easter-reckoner/",
       "rating": 2.8,
       "status": "complete"
+    },
+    {
+      "title": "Paragraph Press",
+      "slug": "paragraph-press",
+      "date": "2027-01-01",
+      "blurb": "Paste a paragraph and set it two ways, filling each line in turn or choosing every line break at once, with every line labelled by how far its gaps stretch, a chart of the cost at every column width, and justified plain text to copy; checked against an independent Python oracle that tries every set of breaks (560 paragraphs), a real browser that measures the lines and 53 of 56 engine mutants.",
+      "url": "builds/paragraph-press/",
+      "rating": 2.9,
+      "status": "complete"
     }
   ]
 }
