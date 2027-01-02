@@ -562,6 +562,15 @@
       "url": "builds/paragraph-press/",
       "rating": 2.9,
       "status": "complete"
+    },
+    {
+      "title": "Code Coach",
+      "slug": "code-coach",
+      "date": "2027-01-02",
+      "blurb": "A Mastermind-style code-breaking game that shows how many secret codes are still possible after every guess, how your guess compares with the best one, and a helper tab for a real board; checked against an independent Python oracle (220 histories, 100 whole games), a real browser, and a sweep where the coach wins all 1,296 codes in at most 5 guesses.",
+      "url": "builds/code-coach/",
+      "rating": 2.8,
+      "status": "complete"
     }
   ]
 }

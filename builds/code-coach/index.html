@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Coach</title>
+<style>
+:root{--bg:#f6f3ec;--ink:#1d2330;--mute:#5b6372;--card:#fffdf8;--line:#d9d3c4;--acc:#0b5c8a;--good:#1b7a43;--bad:#a8321f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:1.7rem;margin:0}.sub{color:var(--mute);margin:.2rem 0 1rem}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,select:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{font-size:1rem;margin:0 0 8px;letter-spacing:.02em}
+.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;color:var(--mute);font-size:.92rem}
+select{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:#fff}
+.row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.peg{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;border:2px solid rgba(0,0,0,.35);padding:0;flex:none}
+.peg.empty{background:#ece7da;border:2px dashed #b9b19c;color:#8b8472}
+.pal .peg{width:42px;height:42px}
+.fbk{display:inline-grid;grid-template-columns:repeat(4,12px);gap:3px;margin-left:4px}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #333;background:transparent}
+.dot.b{background:#111}.dot.w{background:#fff}.dot.x{border-color:transparent}
+.note{font-size:.85rem;color:var(--mute);flex:1 1 200px}
+.note b{color:var(--ink)}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.big{font-size:2.3rem;font-weight:700;line-height:1}
+.bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin:26px 0 2px}
+.bar{flex:1;background:var(--acc);min-width:10px;position:relative;border-radius:3px 3px 0 0}
+.bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:.72rem;color:var(--ink)}
+.small{font-size:.85rem;color:var(--mute)}
+.cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.code{display:inline-flex;gap:2px;padding:2px 3px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.code .peg{width:18px;height:18px;font-size:.6rem;border-width:1px}
+.step{display:inline-flex;align-items:center;gap:4px}
+.step button{padding:2px 9px}
+#msg{min-height:1.4em;margin:8px 0 0}
+[hidden]{display:none!important}
+.sr{position:absolute;left:-9999px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Code Coach</h1>
+<p class="sub">A code-breaking game that shows how many secret codes are still possible after every guess, and what the best guess would have been.</p>
+
+<div class="tabs" role="tablist">
+  <button id="tPlay" class="on" role="tab">Play: crack a hidden code</button>
+  <button id="tHelp" role="tab">Helper: I'm playing a real board</button>
+</div>
+
+<div class="opts">
+  <label>Pegs <select id="sPegs"><option>3</option><option selected>4</option></select></label>
+  <label>Colours <select id="sCol"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+  <span id="modeHelp"></span>
+</div>
+
+<div class="grid">
+  <section class="card" aria-label="Board">
+    <h2 id="boardTitle">Board</h2>
+    <div id="rows"></div>
+    <div class="row" id="draftRow" style="border-bottom:0">
+      <span id="draft"></span>
+      <span id="fbIn" class="step" hidden></span>
+    </div>
+    <div class="pal" id="pal" role="group" aria-label="Colour palette"></div>
+    <div class="row" style="border-bottom:0">
+      <button class="go" id="bGuess" disabled>Guess</button>
+      <button id="bHint">Coach's pick</button>
+      <button id="bClear">Clear</button>
+      <button id="bUndo">Undo last row</button>
+      <button id="bNew">New code</button>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-label="Coach">
+    <h2>Coach</h2>
+    <div><span class="big" id="remain">1296</span> <span id="remainOf" class="small">codes are still possible</span></div>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="small" id="barsCap">Each bar is the number still possible after that row (height on a log scale).</div>
+    <div id="next" style="margin-top:10px"></div>
+    <div id="list"></div>
+    <div id="summary"></div>
+  </section>
+</div>
+<p class="small" style="margin-top:18px">Rules: the code has 3 or 4 pegs, colours may repeat. A black dot means a peg of the right colour in the right place; a white dot means the right colour in the wrong place. The coach's pick is the guess whose worst reply leaves the fewest codes, preferring a guess that could itself be the code. <a href="README.md">README</a> explains the checks.</p>
+</main>
+<script type="module">
+import * as E from './src/engine.js';
+const COL = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#BBBBBB'];
+const INK = ['#000', '#000', '#fff', '#000', '#fff', '#fff', '#000', '#000'];
+const NAME = 'ABCDEFGH';
+const $ = (id) => document.getElementById(id);
+let sp, mode = 'play', secret = null, hist = [], draft = [], notes = [], done = false, hintUsed = 0, fbIn = [0, 0];
+
+const peg = (c, extra = '') => c == null ? `<span class="peg empty ${extra}" aria-hidden="true">·</span>`
+  : `<span class="peg ${extra}" style="background:${COL[c]};color:${INK[c]}" title="colour ${NAME[c]}">${NAME[c]}</span>`;
+const codeHtml = (i) => '<span class="code">' + E.toArray(sp, i).map((c) => peg(c)).join('') + '</span>';
+const fbHtml = (f) => { const { black, white } = E.splitFb(sp, f); let h = '<span class="fbk" aria-label="' + black + ' black, ' + white + ' white">';
+  for (let k = 0; k < sp.pegs; k++) h += '<span class="dot ' + (k < black ? 'b' : k < black + white ? 'w' : 'x') + '"></span>'; return h + '</span>'; };
+const today = () => new Date().toISOString().slice(0, 10);
+
+function setup() {
+  sp = E.makeSpace(+$('sPegs').value, +$('sCol').value);
+  hist = []; notes = []; draft = blank(); done = false; hintUsed = 0; fbIn = [0, 0];
+  secret = mode === 'play' ? (daily ? E.seededSecret(sp, 'coach ' + today() + ' ' + sp.pegs + sp.colours) : Math.floor(Math.random() * sp.n)) : null;
+  $('msg').textContent = '';
+  render();
+}
+let daily = true;
+function blank() { return Array(sp.pegs).fill(null); }
+
+function remaining() { return E.candidates(sp, hist); }
+
+function render() {
+  $('tPlay').className = mode === 'play' ? 'on' : ''; $('tHelp').className = mode === 'help' ? 'on' : '';
+  $('boardTitle').textContent = mode === 'play' ? 'Board: find the hidden code' : 'Board: copy your real game here';
+  $('modeHelp').textContent = mode === 'play' ? (daily ? 'Today\u2019s code. "New code" gives a random one.' : 'A random code.') : 'Enter each guess you made and the black and white pegs you got back.';
+  $('bNew').textContent = mode === 'play' ? 'New code' : 'Start over';
+  $('rows').innerHTML = hist.map((h, i) => `<div class="row">${E.toArray(sp, h.guess).map((c) => peg(c)).join('')}${fbHtml(h.fb)}<span class="note">${notes[i] || ''}</span></div>`).join('');
+  const cands = remaining();
+  $('draft').innerHTML = done ? '' : Array.from({ length: sp.pegs }, (_, i) => `<button class="peg ${draft[i] == null ? 'empty' : ''}" data-slot="${i}" aria-label="slot ${i + 1}: ${draft[i] == null ? 'empty' : 'colour ' + NAME[draft[i]] + ', press to clear'}" ${draft[i] == null ? 'style="cursor:default"' : `style="background:${COL[draft[i]]};color:${INK[draft[i]]}"`}>${draft[i] == null ? '·' : NAME[draft[i]]}</button>`).join(' ');
+  $('pal').innerHTML = done ? '' : Array.from({ length: sp.colours }, (_, c) => `<button class="peg" data-col="${c}" style="background:${COL[c]};color:${INK[c]}" aria-label="colour ${NAME[c]}">${NAME[c]}</button>`).join(' ');
+  const full = draft.every((x) => x != null);
+  const fbOk = mode === 'play' || E.possibleFb(sp, fbIn[0], fbIn[1]);
+  $('bGuess').textContent = mode === 'play' ? 'Guess' : 'Add row'; $('bGuess').disabled = done || !full || !fbOk;
+  $('bHint').disabled = done || !cands.length; $('bUndo').disabled = !hist.length; $('bClear').disabled = done || draft.every((x) => x == null);
+  const fi = $('fbIn'); fi.hidden = mode === 'play' || done;
+  fi.innerHTML = `<span>Black <button data-f="b-">−</button><b>${fbIn[0]}</b><button data-f="b+">+</button></span> <span>White <button data-f="w-">−</button><b>${fbIn[1]}</b><button data-f="w+">+</button></span>${fbOk ? '' : ' <span class="bad small">not a reply a code can give</span>'}`;
+
+  $('remain').textContent = cands.length; $('remainOf').textContent = cands.length === 1 ? 'code is possible' : `of ${sp.n} codes are still possible`;
+  // bars (log scale)
+  const counts = [sp.n, ...hist.map((_, i) => E.candidates(sp, hist.slice(0, i + 1)).length)];
+  const lg = (v) => Math.log(Math.max(v, 1)) / Math.log(sp.n);
+  $('bars').innerHTML = counts.map((v, i) => `<div class="bar" style="height:${Math.max(4, Math.round(lg(v) * 100))}%"><span>${v}</span></div>`).join('');
+  $('barsCap').textContent = `Bars: start, then after each row (${counts.join(' → ')}). Log scale.`;
+  // next
+  let nx = '', lst = '';
+  if (cands.length === 0) {
+    const bl = E.blame(sp, hist);
+    nx = `<p class="bad"><b>No code fits these replies.</b> ${mode === 'help' ? (bl.length ? 'Check row' + (bl.length > 1 ? 's ' : ' ') + bl.map((i) => i + 1).join(' or ') + ': removing any one of ' + (bl.length > 1 ? 'them' : 'it') + ' leaves a code that fits.' : 'More than one row must be wrong.') : ''}</p>`;
+  } else if (!done) {
+    nx = `<p class="small">${mode === 'play' ? 'Stuck? ' : ''}The coach's pick: <span id="pickSlot"></span></p>`;
+    if (cands.length <= 60) lst = `<details ${cands.length <= 12 ? 'open' : ''}><summary>The ${cands.length} possible code${cands.length > 1 ? 's' : ''}</summary><div class="cl">${cands.map(codeHtml).join('')}</div></details>`;
+  }
+  $('next').innerHTML = nx; $('list').innerHTML = lst;
+  if ($('pickSlot')) { const p = E.coachPick(sp, cands); const a = E.analyse(sp, p, cands);
+    $('pickSlot').innerHTML = codeHtml(p) + ` <span class="small">${p === cands[0] || a.isCandidate ? 'could be the code' : 'cannot be the code, but splits the rest best'}; worst reply leaves ${a.worst}, ${a.classes} possible replies</span>`; }
+  $('summary').innerHTML = done ? summary() : '';
+  if (mode === 'help' && hist.length && cands.length === 1 && !done) $('next').innerHTML += '<p class="good"><b>Only one code is left.</b> Play it.</p>';
+}
+
+function summary() {
+  const n = hist.length; const par = E.coachGame(sp, secret).guesses.length;
+  const wasted = notes.filter((s) => s.includes('ruled out')).length;
+  return `<hr><p><b class="good">Cracked in ${n} guess${n > 1 ? 'es' : ''}.</b> The coach needs ${par} for this code${n <= par ? ' — you matched or beat it' : ''}.` +
+    `${wasted ? ` ${wasted} of your guesses could not have been the code.` : ' Every guess you made could have been the code.'}${hintUsed ? ` You used the coach's pick ${hintUsed} time${hintUsed > 1 ? 's' : ''}.` : ''}</p>` +
+    `<p class="small">Share: Code Coach ${daily ? today() : 'random'} ${sp.pegs}×${sp.colours}: ${n}/${par}</p>`;
+}
+
+function submit() {
+  const g = E.toIndex(sp, draft); const before = remaining();
+  const a = E.analyse(sp, g, before); let f;
+  if (mode === 'play') f = E.feedback(sp, g, secret); else f = E.joinFb(sp, fbIn[0], fbIn[1]);
+  const pick = before.length ? E.coachPick(sp, before) : g; const pa = E.analyse(sp, pick, before);
+  hist.push({ guess: g, fb: f });
+  const after = remaining().length;
+  let s = `Left <b>${after}</b> of ${before.length}`;
+  if (before.length) s += `. Worst reply would have left <b>${a.worst}</b>${pa.worst < a.worst ? ` (coach's pick: ${pa.worst})` : pa.worst === a.worst ? ' (as good as the coach\u2019s pick)' : ''}`;
+  if (mode === 'play' && !a.isCandidate && before.length) s += '. <span class="bad">Ruled out by earlier replies: it could not have been the code.</span>';
+  notes.push(s);
+  draft = blank(); fbIn = [0, 0];
+  if (mode === 'play' && g === secret) { done = true; $('msg').textContent = 'Cracked it!'; }
+  else if (mode === 'help' && E.splitFb(sp, f).black === sp.pegs) { done = true; $('msg').textContent = 'Solved.'; }
+  else $('msg').textContent = '';
+  render();
+}
+
+$('pal').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (!b) return; const i = draft.findIndex((x) => x == null); if (i < 0) return; draft[i] = +b.dataset.col; render(); });
+$('draft').addEventListener('click', (e) => { const b = e.target.closest('[data-slot]'); if (!b) return; draft[+b.dataset.slot] = null; render(); });
+$('fbIn').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (!b) return; const [k, d] = b.dataset.f; const i = k === 'b' ? 0 : 1; fbIn[i] = Math.max(0, Math.min(sp.pegs, fbIn[i] + (d === '+' ? 1 : -1))); render(); });
+$('bGuess').onclick = submit;
+$('bClear').onclick = () => { draft = blank(); fbIn = [0, 0]; render(); };
+$('bHint').onclick = () => { const c = remaining(); const p = E.coachPick(sp, c); draft = E.toArray(sp, p); if (mode === 'play') hintUsed++; render(); };
+$('bUndo').onclick = () => { hist.pop(); notes.pop(); done = false; fbIn = [0, 0]; $('msg').textContent = ''; render(); };
+$('bNew').onclick = () => { if (mode === 'play') daily = false; setup(); };
+$('sPegs').onchange = $('sCol').onchange = setup;
+$('tPlay').onclick = () => { mode = 'play'; setup(); };
+$('tHelp').onclick = () => { mode = 'help'; setup(); };
+setup();
+window.__coach = { get hist() { return hist; }, E, get sp() { return sp; }, get secret() { return secret; }, setSecret(s) { secret = s; } };
+</script>
+</body>
+</html>

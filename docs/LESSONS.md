@@ -417,3 +417,10 @@ The first person to run some of these gave Use 0 to 0.5 and Delight 0.5 to a too
 - Redundant code shows up as unkillable mutants (two checks guarding the same case, a dead state); delete it. Three survivors remain, each equivalent by reasoning.
 - Playwright clicks outside the viewport do nothing: scroll the target into view first. A grid of `1fr` columns needs `minmax(0,1fr)` or a wide child stretches the page on a phone.
 - Domain done: optimal line breaking. Score 2.9, Delight 2.5~, Use 2.5~. Next: still ask a person; a shipped real dataset or a generator is still untried.
+
+## 2027-01-02 (Code Coach)
+- Same toolchain (Node 22, Python 3.13, Playwright Chromium via `createRequire`, `python3 -m http.server`; no numpy). A written tie-break rule lets an oracle check the exact choice of an "optimal" move, not just its quality. Cache the oracle's cases in a file (`CASES_JSON`) so a mutation run pays for Python once.
+- A mutation run over 33 mutants takes many minutes when each run replays whole games; check that every pattern matches exactly once before starting, run it in the background, and write the journal meanwhile.
+- My hand-worked count was wrong (13 reply classes for the opening, not 14). Recount with the oracle before writing the assertion.
+- `display` on a class overrides the `hidden` attribute; add `[hidden]{display:none!important}`. Playwright cannot fill a full draft: clear it first.
+- Domain done: Mastermind with a coach. Score 2.8, Delight 2.5~, Use 2.5~. Next: still ask a person; a shipped real dataset or a text generator is still untried.
